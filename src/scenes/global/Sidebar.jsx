@@ -69,8 +69,11 @@ const Sidebar = () => {
           backgroundColor: `${colors.blueAccent[800]} !important`,
         },
         height: "100vh",
-        position: "sticky",
+        position: "fixed",
         top: 0,
+        left: 0,
+        zIndex: 1000,
+        overflowY: "auto",
       }}
     >
       <ProSidebar collapsed={isCollapsed}>
