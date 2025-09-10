@@ -1,4 +1,5 @@
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
   # React Admin Dashboard
 =======
 # PCB Manufacturing Tracking Dashboard
@@ -13,6 +14,12 @@ A comprehensive React-based admin dashboard specifically designed for PCB manufa
 
 Video: https://www.youtube.com/watch?v=wYpCWwD1oz0
 =======
+=======
+# PCB Manufacturing Tracking Dashboard
+
+A comprehensive React-based admin dashboard specifically designed for PCB manufacturing tracking and management. Built with Material-UI, featuring modern glassmorphism design, data visualization, and real-time production monitoring.
+
+>>>>>>> Stashed changes
 ## 🚀 Features
 
 ### 📊 Dashboard Overview
@@ -110,4 +117,7 @@ npm run build
 ---
 
 **Original Template**: This dashboard was adapted from a React Admin Dashboard template and customized specifically for PCB manufacturing tracking.
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
