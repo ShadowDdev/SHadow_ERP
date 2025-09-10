@@ -1,14 +1,20 @@
-import { Box, Button, IconButton, Typography, useTheme } from "@mui/material";
+import { Box, IconButton, Typography, useTheme } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import { tokens } from "../../theme";
-import { mockTransactions } from "../../data/mockData";
+import { 
+  mockProductionOrders, 
+  mockPcbModels, 
+  mockProductionMetrics,
+  mockProductionLineData,
+  generateProductionStageData,
+  getStageById
+} from "../../data/mockData";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
-import EmailIcon from "@mui/icons-material/Email";
-import PointOfSaleIcon from "@mui/icons-material/PointOfSale";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import TrafficIcon from "@mui/icons-material/Traffic";
-import Header from "../../components/Header";
+import PrecisionManufacturingIcon from "@mui/icons-material/PrecisionManufacturing";
+import InventoryIcon from "@mui/icons-material/Inventory";
+import VerifiedIcon from "@mui/icons-material/Verified";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import LineChart from "../../components/LineChart";
-import GeographyChart from "../../components/GeographyChart";
 import BarChart from "../../components/BarChart";
 import StatBox from "../../components/StatBox";
 import ProgressCircle from "../../components/ProgressCircle";
@@ -16,50 +22,14 @@ import ProgressCircle from "../../components/ProgressCircle";
 const Dashboard = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
+  const navigate = useNavigate();
+
+  const handleKPIClick = (route) => {
+    navigate(route);
+  };
 
   return (
     <Box m="20px">
-      {/* HEADER */}
-      <Box 
-        display="flex" 
-        justifyContent="space-between" 
-        alignItems="center"
-        mb="30px"
-        p="20px"
-        borderRadius="15px"
-        sx={{
-          background: `linear-gradient(135deg, ${colors.primary[400]} 0%, ${colors.primary[500]} 100%)`,
-          boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.37)`,
-          backdropFilter: "blur(4px)",
-          border: `1px solid rgba(255, 255, 255, 0.18)`,
-        }}
-      >
-        <Header title="DASHBOARD" subtitle="Welcome to your dashboard" />
-
-        <Box>
-          <Button
-            sx={{
-              background: `linear-gradient(135deg, ${colors.blueAccent[700]} 0%, ${colors.blueAccent[800]} 100%)`,
-              color: colors.grey[100],
-              fontSize: "14px",
-              fontWeight: "bold",
-              padding: "12px 24px",
-              borderRadius: "12px",
-              boxShadow: `0 4px 15px 0 rgba(104, 112, 250, 0.35)`,
-              transition: "all 0.3s ease",
-              "&:hover": {
-                transform: "translateY(-2px)",
-                boxShadow: `0 8px 25px 0 rgba(104, 112, 250, 0.5)`,
-                background: `linear-gradient(135deg, ${colors.blueAccent[600]} 0%, ${colors.blueAccent[700]} 100%)`,
-              }
-            }}
-          >
-            <DownloadOutlinedIcon sx={{ mr: "10px" }} />
-            Download Reports
-          </Button>
-        </Box>
-      </Box>
-
       {/* GRID & CHARTS */}
       <Box
         display="grid"
@@ -75,11 +45,13 @@ const Dashboard = () => {
           alignItems="center"
           justifyContent="center"
           borderRadius="15px"
+          onClick={() => handleKPIClick('/daily-production')}
           sx={{
             boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
             backdropFilter: "blur(4px)",
             border: `1px solid rgba(255, 255, 255, 0.1)`,
             transition: "all 0.3s ease",
+            cursor: "pointer",
             "&:hover": {
               transform: "translateY(-5px)",
               boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
@@ -87,12 +59,12 @@ const Dashboard = () => {
           }}
         >
           <StatBox
-            title="12,361"
-            subtitle="Emails Sent"
-            progress="0.75"
-            increase="+14%"
+            title={`${mockProductionMetrics.daily_production.today}`}
+            subtitle="Daily Production"
+            progress={mockProductionMetrics.daily_production.progress.toString()}
+            increase=""
             icon={
-              <EmailIcon
+              <PrecisionManufacturingIcon
                 sx={{ color: colors.greenAccent[600], fontSize: "26px" }}
               />
             }
@@ -105,11 +77,13 @@ const Dashboard = () => {
           alignItems="center"
           justifyContent="center"
           borderRadius="15px"
+          onClick={() => handleKPIClick('/in-production')}
           sx={{
             boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
             backdropFilter: "blur(4px)",
             border: `1px solid rgba(255, 255, 255, 0.1)`,
             transition: "all 0.3s ease",
+            cursor: "pointer",
             "&:hover": {
               transform: "translateY(-5px)",
               boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
@@ -117,12 +91,44 @@ const Dashboard = () => {
           }}
         >
           <StatBox
-            title="431,225"
-            subtitle="Sales Obtained"
-            progress="0.50"
-            increase="+21%"
+            title={`${mockProductionMetrics.in_production.count}`}
+            subtitle="In Production"
+            progress={mockProductionMetrics.in_production.progress.toString()}
+            increase=""
             icon={
-              <PointOfSaleIcon
+              <InventoryIcon
+                sx={{ color: colors.greenAccent[600], fontSize: "26px" }}
+              />
+            }
+          />
+        </Box>
+                <Box
+          gridColumn="span 3"
+          backgroundColor={colors.primary[400]}
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          borderRadius="15px"
+          onClick={() => handleKPIClick('/quality-rate')}
+          sx={{
+            boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
+            backdropFilter: "blur(4px)",
+            border: `1px solid rgba(255, 255, 255, 0.1)`,
+            transition: "all 0.3s ease",
+            cursor: "pointer",
+            "&:hover": {
+              transform: "translateY(-5px)",
+              boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
+            }
+          }}
+        >
+          <StatBox
+            title={`${mockProductionMetrics.quality_rate.rate}%`}
+            subtitle="Quality Rate"
+            progress={mockProductionMetrics.quality_rate.progress.toString()}
+            increase=""
+            icon={
+              <VerifiedIcon
                 sx={{ color: colors.greenAccent[600], fontSize: "26px" }}
               />
             }
@@ -135,11 +141,13 @@ const Dashboard = () => {
           alignItems="center"
           justifyContent="center"
           borderRadius="15px"
+          onClick={() => handleKPIClick('/on-time-delivery')}
           sx={{
             boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
             backdropFilter: "blur(4px)",
             border: `1px solid rgba(255, 255, 255, 0.1)`,
             transition: "all 0.3s ease",
+            cursor: "pointer",
             "&:hover": {
               transform: "translateY(-5px)",
               boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
@@ -147,42 +155,12 @@ const Dashboard = () => {
           }}
         >
           <StatBox
-            title="32,441"
-            subtitle="New Clients"
-            progress="0.30"
-            increase="+5%"
+            title={`${mockProductionMetrics.delivery_success_rate}%`}
+            subtitle="On-Time Delivery"
+            progress="0.94"
+            increase={`${mockProductionMetrics.completed_orders_today} Today`}
             icon={
-              <PersonAddIcon
-                sx={{ color: colors.greenAccent[600], fontSize: "26px" }}
-              />
-            }
-          />
-        </Box>
-        <Box
-          gridColumn="span 3"
-          backgroundColor={colors.primary[400]}
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          borderRadius="15px"
-          sx={{
-            boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
-            backdropFilter: "blur(4px)",
-            border: `1px solid rgba(255, 255, 255, 0.1)`,
-            transition: "all 0.3s ease",
-            "&:hover": {
-              transform: "translateY(-5px)",
-              boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
-            }
-          }}
-        >
-          <StatBox
-            title="1,325,134"
-            subtitle="Traffic Received"
-            progress="0.80"
-            increase="+43%"
-            icon={
-              <TrafficIcon
+              <LocalShippingIcon
                 sx={{ color: colors.greenAccent[600], fontSize: "26px" }}
               />
             }
@@ -219,7 +197,7 @@ const Dashboard = () => {
                 fontWeight="600"
                 color={colors.grey[100]}
               >
-                Revenue Generated
+                Production Analytics
               </Typography>
               <Typography
                 variant="h3"
@@ -232,7 +210,7 @@ const Dashboard = () => {
                   WebkitTextFillColor: "transparent",
                 }}
               >
-                $59,342.32
+                Daily Production Trends
               </Typography>
             </Box>
             <Box>
@@ -254,7 +232,7 @@ const Dashboard = () => {
             </Box>
           </Box>
           <Box height="250px" m="-20px 0 0 0">
-            <LineChart isDashboard={true} />
+            <LineChart isDashboard={true} data={mockProductionLineData} />
           </Box>
         </Box>
         <Box
@@ -286,52 +264,71 @@ const Dashboard = () => {
             }}
           >
             <Typography color={colors.grey[100]} variant="h5" fontWeight="600">
-              Recent Transactions
+              Production Queue
             </Typography>
           </Box>
-          {mockTransactions.map((transaction, i) => (
-            <Box
-              key={`${transaction.txId}-${i}`}
-              display="flex"
-              justifyContent="space-between"
-              alignItems="center"
-              borderBottom={`1px solid ${colors.primary[500]}`}
-              p="15px"
-              sx={{
-                transition: "all 0.3s ease",
-                "&:hover": {
-                  backgroundColor: colors.primary[500],
-                  transform: "translateX(5px)",
-                }
-              }}
-            >
-              <Box>
-                <Typography
-                  color={colors.greenAccent[500]}
-                  variant="h5"
-                  fontWeight="600"
-                >
-                  {transaction.txId}
-                </Typography>
-                <Typography color={colors.grey[100]}>
-                  {transaction.user}
-                </Typography>
-              </Box>
-              <Box color={colors.grey[100]}>{transaction.date}</Box>
+          {mockProductionOrders.filter(order => order.status === "In Progress").map((order, i) => {
+            const pcbModel = mockPcbModels.find(model => model.id === order.pcb_model_id);
+            const currentStage = getStageById(order.current_stage_id);
+            const isDelayed = new Date(order.expected_completion) < new Date();
+            
+            return (
               <Box
-                backgroundColor={colors.greenAccent[500]}
-                p="8px 15px"
-                borderRadius="25px"
-                fontWeight="bold"
+                key={`${order.order_number}-${i}`}
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+                borderBottom={`1px solid ${colors.primary[500]}`}
+                p="15px"
                 sx={{
-                  background: `linear-gradient(135deg, ${colors.greenAccent[500]} 0%, ${colors.greenAccent[400]} 100%)`,
-                  boxShadow: `0 4px 15px 0 rgba(76, 206, 172, 0.35)`,
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    backgroundColor: colors.primary[500],
+                    transform: "translateX(5px)",
+                  }
                 }}
               >
-                ${transaction.cost}
+                <Box>
+                  <Typography
+                    color={colors.greenAccent[500]}
+                    variant="h5"
+                    fontWeight="600"
+                  >
+                    {order.order_number}
+                  </Typography>
+                  <Typography color={colors.grey[100]}>
+                    {pcbModel?.model_name} - {order.customer_name}
+                  </Typography>
+                  <Typography color={colors.grey[300]} fontSize="12px">
+                    Qty: {order.quantity} | Priority: {order.priority}
+                  </Typography>
+                </Box>
+                <Box textAlign="center">
+                  <Typography color={colors.grey[100]} fontSize="12px">
+                    {currentStage?.stage_name}
+                  </Typography>
+                  <Typography color={colors.grey[300]} fontSize="10px">
+                    Due: {order.expected_completion}
+                  </Typography>
+                </Box>
+                <Box
+                  backgroundColor={isDelayed ? colors.redAccent[500] : currentStage?.color || colors.greenAccent[500]}
+                  p="8px 15px"
+                  borderRadius="25px"
+                  fontWeight="bold"
+                  fontSize="12px"
+                  sx={{
+                    background: isDelayed 
+                      ? `linear-gradient(135deg, ${colors.redAccent[500]} 0%, ${colors.redAccent[400]} 100%)`
+                      : `linear-gradient(135deg, ${currentStage?.color || colors.greenAccent[500]} 0%, ${colors.greenAccent[400]} 100%)`,
+                    boxShadow: `0 4px 15px 0 rgba(76, 206, 172, 0.35)`,
+                  }}
+                >
+                  {isDelayed ? 'DELAYED' : 'ON TRACK'}
+                </Box>
               </Box>
-            </Box>
-          ))}
+            );
+          })}
         </Box>
 
         {/* ROW 3 */}
@@ -353,7 +350,7 @@ const Dashboard = () => {
           }}
         >
           <Typography variant="h5" fontWeight="600">
-            Campaign
+            Daily Production Target
           </Typography>
           <Box
             display="flex"
@@ -361,19 +358,21 @@ const Dashboard = () => {
             alignItems="center"
             mt="25px"
           >
-            <ProgressCircle size="125" />
+            <ProgressCircle size="125" progress={mockProductionMetrics.daily_production.progress} />
             <Typography
               variant="h5"
               color={colors.greenAccent[500]}
               sx={{ mt: "15px" }}
             >
-              $48,352 revenue generated
+              {mockProductionMetrics.daily_production.today}/{mockProductionMetrics.daily_production.target} PCBs produced
             </Typography>
-            <Typography>Includes extra misc expenditures and costs</Typography>
+            <Typography>
+              {Math.round(mockProductionMetrics.daily_production.progress * 100)}% of daily target achieved
+            </Typography>
           </Box>
         </Box>
         <Box
-          gridColumn="span 4"
+          gridColumn="span 8"
           gridRow="span 2"
           backgroundColor={colors.primary[400]}
           borderRadius="15px"
@@ -393,38 +392,10 @@ const Dashboard = () => {
             fontWeight="600"
             sx={{ padding: "30px 30px 0 30px" }}
           >
-            Sales Quantity
+            Production by Stage
           </Typography>
           <Box height="250px" mt="-20px">
-            <BarChart isDashboard={true} />
-          </Box>
-        </Box>
-        <Box
-          gridColumn="span 4"
-          gridRow="span 2"
-          backgroundColor={colors.primary[400]}
-          padding="30px"
-          borderRadius="15px"
-          sx={{
-            boxShadow: `0 8px 32px 0 rgba(31, 38, 135, 0.25)`,
-            backdropFilter: "blur(4px)",
-            border: `1px solid rgba(255, 255, 255, 0.1)`,
-            transition: "all 0.3s ease",
-            "&:hover": {
-              transform: "translateY(-3px)",
-              boxShadow: `0 15px 45px 0 rgba(31, 38, 135, 0.4)`,
-            }
-          }}
-        >
-          <Typography
-            variant="h5"
-            fontWeight="600"
-            sx={{ marginBottom: "15px" }}
-          >
-            Geography Based Traffic
-          </Typography>
-          <Box height="200px">
-            <GeographyChart isDashboard={true} />
+            <BarChart isDashboard={true} data={generateProductionStageData()} />
           </Box>
         </Box>
       </Box>

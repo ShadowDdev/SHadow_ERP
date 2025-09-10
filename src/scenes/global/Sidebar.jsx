@@ -16,6 +16,8 @@ import PieChartOutlineOutlinedIcon from "@mui/icons-material/PieChartOutlineOutl
 import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import TrainOutlinedIcon from "@mui/icons-material/TrainOutlined";
+import SettingsIcon from "@mui/icons-material/Settings";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
@@ -36,10 +38,9 @@ const Item = ({ title, to, icon, selected, setSelected }) => {
   );
 };
 
-const Sidebar = () => {
+const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [selected, setSelected] = useState("Dashboard");
 
   return (
@@ -52,21 +53,35 @@ const Sidebar = () => {
         },
         "& .pro-icon-wrapper": {
           backgroundColor: "transparent !important",
+          display: "flex !important",
+          justifyContent: "center !important",
+          alignItems: "center !important",
         },
         "& .pro-inner-item": {
-          padding: "8px 35px 8px 20px !important",
+          padding: isCollapsed ? "8px !important" : "8px 35px 8px 20px !important",
           borderRadius: "8px !important",
           margin: "2px 8px !important",
           transition: "all 0.3s ease !important",
+          display: "flex !important",
+          justifyContent: isCollapsed ? "center !important" : "flex-start !important",
+          alignItems: "center !important",
         },
         "& .pro-inner-item:hover": {
           color: "#868dfb !important",
           backgroundColor: `${colors.primary[500]} !important`,
-          transform: "translateX(3px) !important",
+          transform: isCollapsed ? "scale(1.1) !important" : "translateX(3px) !important",
         },
         "& .pro-menu-item.active": {
           color: "#6870fa !important",
           backgroundColor: `${colors.blueAccent[800]} !important`,
+        },
+        "& .pro-sidebar.collapsed .pro-inner-item": {
+          padding: "8px !important",
+          justifyContent: "center !important",
+          textAlign: "center !important",
+        },
+        "& .pro-sidebar.collapsed .pro-icon-wrapper": {
+          margin: "0 !important",
         },
         height: "100vh",
         position: "fixed",
@@ -74,6 +89,7 @@ const Sidebar = () => {
         left: 0,
         zIndex: 1000,
         overflowY: "auto",
+        width: isCollapsed ? "80px" : "250px",
       }}
     >
       <ProSidebar collapsed={isCollapsed}>
@@ -182,6 +198,20 @@ const Sidebar = () => {
               title="Invoices Balances"
               to="/invoices"
               icon={<ReceiptOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
+              title="Stages Management"
+              to="/stages-management"
+              icon={<SettingsIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
+              title="Station"
+              to="/station"
+              icon={<TrainOutlinedIcon />}
               selected={selected}
               setSelected={setSelected}
             />

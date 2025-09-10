@@ -1,15 +1,26 @@
 import { useTheme } from "@mui/material";
 import { ResponsiveBar } from "@nivo/bar";
 import { tokens } from "../theme";
-import { mockBarData as data } from "../data/mockData";
+import { mockBarData as defaultData } from "../data/mockData";
 
-const BarChart = ({ isDashboard = false }) => {
+const BarChart = ({ isDashboard = false, data = null }) => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
+  
+  const chartData = data || defaultData;
+  
+  // Determine keys and indexBy based on data format
+  const isProductionData = chartData[0] && chartData[0].stage;
+  const keys = isProductionData 
+    ? ["ESP32-DEV", "ARDUINO-UNO", "STM32-NUCLEO", "SENSOR-NODE"]
+    : ["hot dog", "burger", "sandwich", "kebab", "fries", "donut"];
+  const indexBy = isProductionData ? "stage" : "country";
+  const axisBottomLegend = isProductionData ? "Manufacturing Stage" : "country";
+  const axisLeftLegend = isProductionData ? "PCB Count" : "food";
 
   return (
     <ResponsiveBar
-      data={data}
+      data={chartData}
       theme={{
         // added
         axis: {
@@ -39,9 +50,9 @@ const BarChart = ({ isDashboard = false }) => {
           },
         },
       }}
-      keys={["hot dog", "burger", "sandwich", "kebab", "fries", "donut"]}
-      indexBy="country"
-      margin={{ top: 50, right: 130, bottom: 50, left: 60 }}
+      keys={keys}
+      indexBy={indexBy}
+      margin={{ top: 50, right: 130, bottom: 80, left: 60 }}
       padding={0.3}
       valueScale={{ type: "linear" }}
       indexScale={{ type: "band", round: true }}
@@ -74,9 +85,9 @@ const BarChart = ({ isDashboard = false }) => {
       axisRight={null}
       axisBottom={{
         tickSize: 5,
-        tickPadding: 5,
-        tickRotation: 0,
-        legend: isDashboard ? undefined : "country", // changed
+        tickPadding: 8,
+        tickRotation: -45,
+        legend: isDashboard ? undefined : axisBottomLegend, // changed
         legendPosition: "middle",
         legendOffset: 32,
       }}
@@ -84,7 +95,7 @@ const BarChart = ({ isDashboard = false }) => {
         tickSize: 5,
         tickPadding: 5,
         tickRotation: 0,
-        legend: isDashboard ? undefined : "food", // changed
+        legend: isDashboard ? undefined : axisLeftLegend, // changed
         legendPosition: "middle",
         legendOffset: -40,
       }}
@@ -121,7 +132,8 @@ const BarChart = ({ isDashboard = false }) => {
       ]}
       role="application"
       barAriaLabel={function (e) {
-        return e.id + ": " + e.formattedValue + " in country: " + e.indexValue;
+        const context = isProductionData ? "stage" : "country";
+        return e.id + ": " + e.formattedValue + " in " + context + ": " + e.indexValue;
       }}
     />
   );

@@ -317,6 +317,506 @@ export const mockTransactions = [
   },
 ];
 
+// PCB Manufacturing Mock Data - Database Structure
+
+// PCB Models/Types Table
+export const mockPcbModels = [
+  {
+    id: 1,
+    model_name: "ESP32-DEV",
+    model_code: "ESP32-001",
+    description: "ESP32 Development Board",
+    complexity: "Medium",
+    estimated_production_time: 4, // hours
+    target_price: 25.50,
+    created_at: "2024-01-15",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 2,
+    model_name: "ARDUINO-UNO",
+    model_code: "ARD-UNO-001",
+    description: "Arduino Uno Compatible Board",
+    complexity: "Low",
+    estimated_production_time: 2,
+    target_price: 15.75,
+    created_at: "2024-02-01",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 3,
+    model_name: "STM32-NUCLEO",
+    model_code: "STM32-NUC-001",
+    description: "STM32 Nucleo Development Board",
+    complexity: "High",
+    estimated_production_time: 6,
+    target_price: 45.20,
+    created_at: "2024-01-20",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 4,
+    model_name: "SENSOR-NODE",
+    model_code: "SN-001",
+    description: "IoT Sensor Node PCB",
+    complexity: "Medium",
+    estimated_production_time: 3,
+    target_price: 18.90,
+    created_at: "2024-03-10",
+    updated_at: "2024-09-10"
+  }
+];
+
+// Manufacturing Stages Table
+// 🔧 EDITABLE: You can modify these stages using the Stage Management page (/stage-management)
+// The Stage Management page allows you to:
+// 1. Add/remove stages
+// 2. Edit stage names and colors  
+// 3. Reorder stages
+// 4. Export configuration code to update this file permanently
+// 
+// To make permanent changes:
+// 1. Go to /stage-management page
+// 2. Make your changes
+// 3. Click "Copy Code" button
+// 4. Paste the generated code here to replace the array below
+export const mockManufacturingStages = [
+  { id: 1, stage_name: "Designdadad", stage_order: 1, color: "#3da58a" },
+  { id: 2, stage_name: "Fabrication", stage_order: 2, color: "#4cceac" },
+  { id: 3, stage_name: "Assembly", stage_order: 3, color: "#70d8bd" },
+  { id: 4, stage_name: "Testing", stage_order: 4, color: "#94e2cd" },
+  { id: 5, stage_name: "Quality Control", stage_order: 5, color: "#b7ebde" },
+  { id: 6, stage_name: "Packaging", stage_order: 6, color: "#dbf5ee" },
+  { id: 7, stage_name: "Shipped", stage_order: 7, color: "#4cceac" }
+];
+
+// Production Orders Table
+export const mockProductionOrders = [
+  {
+    id: 1001,
+    order_number: "PCB-2024-001",
+    pcb_model_id: 1,
+    quantity: 100,
+    current_stage_id: 3,
+    priority: "High",
+    customer_name: "TechCorp Solutions",
+    order_date: "2024-09-05",
+    expected_completion: "2024-09-15",
+    actual_completion: null,
+    status: "In Progress",
+    created_at: "2024-09-05 08:30:00",
+    updated_at: "2024-09-10 14:20:00"
+  },
+  {
+    id: 1002,
+    order_number: "PCB-2024-002",
+    pcb_model_id: 2,
+    quantity: 250,
+    current_stage_id: 5,
+    priority: "Medium",
+    customer_name: "InnovateElec Inc",
+    order_date: "2024-09-01",
+    expected_completion: "2024-09-12",
+    actual_completion: null,
+    status: "In Progress",
+    created_at: "2024-09-01 09:15:00",
+    updated_at: "2024-09-10 16:45:00"
+  },
+  {
+    id: 1003,
+    order_number: "PCB-2024-003",
+    pcb_model_id: 3,
+    quantity: 50,
+    current_stage_id: 7,
+    priority: "Low",
+    customer_name: "StartupTech LLC",
+    order_date: "2024-08-28",
+    expected_completion: "2024-09-08",
+    actual_completion: "2024-09-08",
+    status: "Completed",
+    created_at: "2024-08-28 10:00:00",
+    updated_at: "2024-09-08 17:30:00"
+  },
+  {
+    id: 1004,
+    order_number: "PCB-2024-004",
+    pcb_model_id: 4,
+    quantity: 150,
+    current_stage_id: 2,
+    priority: "High",
+    customer_name: "IoT Systems Pro",
+    order_date: "2024-09-07",
+    expected_completion: "2024-09-18",
+    actual_completion: null,
+    status: "In Progress",
+    created_at: "2024-09-07 11:20:00",
+    updated_at: "2024-09-10 12:10:00"
+  },
+  {
+    id: 1005,
+    order_number: "PCB-2024-005",
+    pcb_model_id: 1,
+    quantity: 75,
+    current_stage_id: 4,
+    priority: "Medium",
+    customer_name: "EmbeddedTech Co",
+    order_date: "2024-09-03",
+    expected_completion: "2024-09-14",
+    actual_completion: null,
+    status: "In Progress",
+    created_at: "2024-09-03 13:45:00",
+    updated_at: "2024-09-10 15:30:00"
+  },
+  {
+    id: 1006,
+    order_number: "PCB-2024-006",
+    pcb_model_id: 2,
+    quantity: 200,
+    current_stage_id: 6,
+    priority: "High",
+    customer_name: "MicroDevices Ltd",
+    order_date: "2024-08-30",
+    expected_completion: "2024-09-11",
+    actual_completion: null,
+    status: "In Progress",
+    created_at: "2024-08-30 14:15:00",
+    updated_at: "2024-09-10 11:45:00"
+  }
+];
+
+// Components Table (Bill of Materials)
+export const mockComponents = [
+  {
+    id: 1,
+    component_name: "ESP32-WROOM-32",
+    component_code: "IC-ESP32-001",
+    category: "Microcontroller",
+    unit_price: 3.50,
+    current_stock: 1250,
+    minimum_stock: 100,
+    supplier: "Espressif Systems",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 2,
+    component_name: "Resistor 10K Ohm",
+    component_code: "R-10K-001",
+    category: "Resistor",
+    unit_price: 0.05,
+    current_stock: 5000,
+    minimum_stock: 1000,
+    supplier: "ComponentWorld",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 3,
+    component_name: "Capacitor 100uF",
+    component_code: "C-100UF-001",
+    category: "Capacitor",
+    unit_price: 0.25,
+    current_stock: 850,
+    minimum_stock: 200,
+    supplier: "ElectroSupply Co",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 4,
+    component_name: "LED Red 5mm",
+    component_code: "LED-RED-5MM",
+    category: "LED",
+    unit_price: 0.15,
+    current_stock: 2300,
+    minimum_stock: 500,
+    supplier: "LightTech Inc",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 5,
+    component_name: "Crystal 16MHz",
+    component_code: "XTAL-16MHZ",
+    category: "Crystal",
+    unit_price: 0.80,
+    current_stock: 450,
+    minimum_stock: 100,
+    supplier: "FrequencyParts",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  },
+  {
+    id: 6,
+    component_name: "USB-C Connector",
+    component_code: "CONN-USBC-001",
+    category: "Connector",
+    unit_price: 1.20,
+    current_stock: 75,
+    minimum_stock: 50,
+    supplier: "ConnectorMax",
+    created_at: "2024-01-10",
+    updated_at: "2024-09-10"
+  }
+];
+
+// Bill of Materials Table (Junction table)
+export const mockBillOfMaterials = [
+  // ESP32-DEV BOM
+  { id: 1, pcb_model_id: 1, component_id: 1, quantity_required: 1, position: "U1" },
+  { id: 2, pcb_model_id: 1, component_id: 2, quantity_required: 4, position: "R1,R2,R3,R4" },
+  { id: 3, pcb_model_id: 1, component_id: 3, quantity_required: 2, position: "C1,C2" },
+  { id: 4, pcb_model_id: 1, component_id: 4, quantity_required: 1, position: "D1" },
+  { id: 5, pcb_model_id: 1, component_id: 6, quantity_required: 1, position: "J1" },
+  
+  // ARDUINO-UNO BOM
+  { id: 6, pcb_model_id: 2, component_id: 2, quantity_required: 6, position: "R1-R6" },
+  { id: 7, pcb_model_id: 2, component_id: 3, quantity_required: 3, position: "C1,C2,C3" },
+  { id: 8, pcb_model_id: 2, component_id: 4, quantity_required: 2, position: "D1,D2" },
+  { id: 9, pcb_model_id: 2, component_id: 5, quantity_required: 1, position: "Y1" },
+  
+  // STM32-NUCLEO BOM
+  { id: 10, pcb_model_id: 3, component_id: 2, quantity_required: 8, position: "R1-R8" },
+  { id: 11, pcb_model_id: 3, component_id: 3, quantity_required: 4, position: "C1-C4" },
+  { id: 12, pcb_model_id: 3, component_id: 4, quantity_required: 3, position: "D1,D2,D3" },
+  { id: 13, pcb_model_id: 3, component_id: 5, quantity_required: 2, position: "Y1,Y2" },
+  { id: 14, pcb_model_id: 3, component_id: 6, quantity_required: 1, position: "J1" },
+  
+  // SENSOR-NODE BOM
+  { id: 15, pcb_model_id: 4, component_id: 1, quantity_required: 1, position: "U1" },
+  { id: 16, pcb_model_id: 4, component_id: 2, quantity_required: 3, position: "R1,R2,R3" },
+  { id: 17, pcb_model_id: 4, component_id: 3, quantity_required: 2, position: "C1,C2" },
+  { id: 18, pcb_model_id: 4, component_id: 4, quantity_required: 1, position: "D1" }
+];
+
+// Quality Control Records Table
+export const mockQualityRecords = [
+  {
+    id: 1,
+    production_order_id: 1001,
+    test_date: "2024-09-10",
+    total_tested: 45,
+    passed: 43,
+    failed: 2,
+    pass_rate: 95.6,
+    defect_types: "Soldering, Component placement",
+    inspector: "QC001",
+    notes: "Minor soldering issues on 2 units"
+  },
+  {
+    id: 2,
+    production_order_id: 1002,
+    test_date: "2024-09-09",
+    total_tested: 100,
+    passed: 98,
+    failed: 2,
+    pass_rate: 98.0,
+    defect_types: "Component placement",
+    inspector: "QC002",
+    notes: "Excellent quality batch"
+  },
+  {
+    id: 3,
+    production_order_id: 1003,
+    test_date: "2024-09-08",
+    total_tested: 50,
+    passed: 50,
+    failed: 0,
+    pass_rate: 100.0,
+    defect_types: null,
+    inspector: "QC001",
+    notes: "Perfect quality - zero defects"
+  }
+];
+
+// Production Metrics (for dashboard KPIs)
+export const mockProductionMetrics = {
+  daily_production: {
+    today: 156,
+    target: 200,
+    progress: 0.78
+  },
+  quality_rate: {
+    rate: 96.8,
+    progress: 0.97
+  },
+  in_production: {
+    count: 575,
+    progress: 0.65
+  },
+  boards_in_production: 575,
+  quality_pass_rate: 96.8,
+  delivery_success_rate: 94.2,
+  total_revenue_today: 8950.75,
+  pending_orders: 12,
+  completed_orders_today: 8
+};
+
+// Production Line Chart Data (Daily production over last 7 days)
+export const mockProductionLineData = [
+  {
+    id: "PCB Production",
+    color: "hsl(184, 70%, 50%)",
+    data: [
+      { x: "Sep 4", y: 145 },
+      { x: "Sep 5", y: 167 },
+      { x: "Sep 6", y: 189 },
+      { x: "Sep 7", y: 156 },
+      { x: "Sep 8", y: 178 },
+      { x: "Sep 9", y: 195 },
+      { x: "Sep 10", y: 156 }
+    ]
+  },
+  {
+    id: "Target",
+    color: "hsl(120, 70%, 50%)",
+    data: [
+      { x: "Sep 4", y: 200 },
+      { x: "Sep 5", y: 200 },
+      { x: "Sep 6", y: 200 },
+      { x: "Sep 7", y: 200 },
+      { x: "Sep 8", y: 200 },
+      { x: "Sep 9", y: 200 },
+      { x: "Sep 10", y: 200 }
+    ]
+  }
+];
+
+// Production Stage Bar Chart Data
+export const mockProductionStageData = [
+  {
+    stage: "Design",
+    "ESP32-DEV": 5,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 8,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 3,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 9,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "Fabrication", 
+    "ESP32-DEV": 25,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 32,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 15,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 17,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "Assembly",
+    "ESP32-DEV": 45,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 62,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 28,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 21,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "Testing",
+    "ESP32-DEV": 22,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 28,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 12,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 16,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "QC",
+    "ESP32-DEV": 15,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 18,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 7,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 5,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "Packaging",
+    "ESP32-DEV": 12,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 10,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 6,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 4,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  },
+  {
+    stage: "Shipped",
+    "ESP32-DEV": 48,
+    "ESP32-DEVColor": "hsl(184, 70%, 50%)",
+    "ARDUINO-UNO": 52,
+    "ARDUINO-UNOColor": "hsl(200, 70%, 50%)",
+    "STM32-NUCLEO": 25,
+    "STM32-NUCLEOColor": "hsl(220, 70%, 50%)",
+    "SENSOR-NODE": 25,
+    "SENSOR-NODEColor": "hsl(240, 70%, 50%)",
+  }
+];
+
+// 🔧 DYNAMIC FUNCTION: Generates stage data based on current mockManufacturingStages
+// This function ensures chart data automatically updates when stages are modified
+export const getDynamicProductionStageData = () => {
+  return mockManufacturingStages.map(stage => {
+    const stageData = {
+      stage: stage.stage_name
+    };
+    
+    // Sample PCB models for demo data
+    const pcbModels = ["ESP32-DEV", "ARDUINO-UNO", "STM32-NUCLEO", "SENSOR-NODE"];
+    const colors = ["hsl(184, 70%, 50%)", "hsl(200, 70%, 50%)", "hsl(220, 70%, 50%)", "hsl(240, 70%, 50%)"];
+    
+    pcbModels.forEach((model, index) => {
+      // Generate sample data based on stage order (early stages have fewer items)
+      const baseCount = Math.max(1, 40 - (stage.stage_order * 5));
+      const randomVariation = Math.floor(Math.random() * 10) - 5;
+      const count = Math.max(0, baseCount + randomVariation);
+      
+      stageData[model] = count;
+      stageData[`${model}Color`] = colors[index];
+    });
+    
+    return stageData;
+  });
+};
+
+// Component Inventory for Geography Chart (simulated as regions)
+export const mockComponentInventoryData = [
+  {
+    id: "Microcontrollers",
+    value: 85, // percentage of stock level
+  },
+  {
+    id: "Resistors", 
+    value: 95,
+  },
+  {
+    id: "Capacitors",
+    value: 65, // low stock warning
+  },
+  {
+    id: "LEDs",
+    value: 78,
+  },
+  {
+    id: "Crystals",
+    value: 45, // critical stock level
+  },
+  {
+    id: "Connectors",
+    value: 25, // very low stock
+  }
+];
+
 export const mockBarData = [
   {
     country: "AD",
@@ -1281,3 +1781,120 @@ export const mockGeographyData = [
     value: 171135,
   },
 ];
+
+// ========================================
+// DYNAMIC STAGE-BASED UTILITY FUNCTIONS
+// ========================================
+
+// Function to get current stage data (always up-to-date with mockManufacturingStages)
+export const getCurrentStages = () => {
+  return mockManufacturingStages;
+};
+
+// Function to get stage by ID
+export const getStageById = (stageId) => {
+  return mockManufacturingStages.find(stage => stage.id === stageId);
+};
+
+// Function to get stage by name
+export const getStageByName = (stageName) => {
+  return mockManufacturingStages.find(stage => stage.stage_name === stageName);
+};
+
+// Function to get total number of stages
+export const getTotalStagesCount = () => {
+  return mockManufacturingStages.length;
+};
+
+// Function to generate production stage data dynamically based on current stages
+export const generateProductionStageData = () => {
+  // Get some sample PCB models for realistic data
+  const pcbModels = ["ESP32-DEV", "ARDUINO-UNO", "STM32-NUCLEO", "SENSOR-NODE"];
+  
+  return mockManufacturingStages.map((stage, index) => {
+    const stageData = {
+      stage: stage.stage_name,
+      stageId: stage.id,
+      color: stage.color
+    };
+    
+    // Generate realistic count data for each PCB model at this stage
+    pcbModels.forEach(model => {
+      const baseValue = 100 - (index * 12); // Decreasing values as stages progress
+      const randomVariation = Math.floor(Math.random() * 20) - 10; // ±10 variation
+      stageData[model] = Math.max(baseValue + randomVariation, 5); // Minimum 5
+    });
+    
+    return stageData;
+  });
+};
+
+// Function to calculate progress based on current stage and total stages
+export const calculateStageProgress = (currentStageId) => {
+  const currentStage = getStageById(currentStageId);
+  if (!currentStage) return 0;
+  
+  const totalStages = getTotalStagesCount();
+  return currentStage.stage_order / totalStages;
+};
+
+// Function to get next stage
+export const getNextStage = (currentStageId) => {
+  const currentStage = getStageById(currentStageId);
+  if (!currentStage) return null;
+  
+  return mockManufacturingStages.find(stage => stage.stage_order === currentStage.stage_order + 1);
+};
+
+// Function to get previous stage
+export const getPreviousStage = (currentStageId) => {
+  const currentStage = getStageById(currentStageId);
+  if (!currentStage) return null;
+  
+  return mockManufacturingStages.find(stage => stage.stage_order === currentStage.stage_order - 1);
+};
+
+// Function to get stage color mapping for consistent coloring across all pages
+export const getStageColorMap = () => {
+  const colorMap = {};
+  mockManufacturingStages.forEach(stage => {
+    colorMap[stage.stage_name] = stage.color;
+    colorMap[stage.id] = stage.color;
+  });
+  return colorMap;
+};
+
+// Function to format stage data for charts (compatible with Nivo charts)
+export const getStageDataForCharts = () => {
+  return generateProductionStageData().map(item => ({
+    id: item.stage,
+    label: item.stage,
+    value: item.count,
+    color: item.color
+  }));
+};
+
+// Function to get stage progress colors (for progress bars and indicators)
+export const getStageProgressColor = (currentStageId, theme) => {
+  const progress = calculateStageProgress(currentStageId);
+  
+  if (progress <= 0.3) return theme.palette.mode === 'dark' ? '#f44336' : '#d32f2f'; // Red for early stages
+  if (progress <= 0.6) return theme.palette.mode === 'dark' ? '#ff9800' : '#f57c00'; // Orange for middle stages  
+  if (progress <= 0.9) return theme.palette.mode === 'dark' ? '#2196f3' : '#1976d2'; // Blue for late stages
+  return theme.palette.mode === 'dark' ? '#4caf50' : '#388e3c'; // Green for final stages
+};
+
+// Function to update production orders with stage-based data
+export const getUpdatedProductionOrders = () => {
+  return mockProductionOrders.map(order => {
+    const currentStage = getStageById(order.current_stage_id);
+    const progress = calculateStageProgress(order.current_stage_id);
+    
+    return {
+      ...order,
+      current_stage_name: currentStage ? currentStage.stage_name : 'Unknown',
+      progress_percentage: Math.round(progress * 100),
+      stage_color: currentStage ? currentStage.color : '#666666'
+    };
+  });
+};
