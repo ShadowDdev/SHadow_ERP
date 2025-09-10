@@ -204,8 +204,13 @@ const DailyProduction = () => {
   return (
     <Box m="20px">
       <Header
+<<<<<<< Updated upstream
         title="DAILY PRODUCTION SUMMARY"
         subtitle="PCB count by model and manufacturing stage"
+=======
+        title="DAILY PRODUCTION"
+        subtitle="Current PCBs in Production Pipeline"
+>>>>>>> Stashed changes
       />
       <Box
         m="40px 0 0 0"
