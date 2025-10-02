@@ -18,6 +18,7 @@ import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import TrainOutlinedIcon from "@mui/icons-material/TrainOutlined";
 import SettingsIcon from "@mui/icons-material/Settings";
+import QrCodeIcon from "@mui/icons-material/QrCode";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
@@ -76,9 +77,10 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
           backgroundColor: `${colors.blueAccent[800]} !important`,
         },
         "& .pro-sidebar.collapsed .pro-inner-item": {
-          padding: "8px !important",
+          padding: "12px !important",
           justifyContent: "center !important",
           textAlign: "center !important",
+          margin: "4px 8px !important",
         },
         "& .pro-sidebar.collapsed .pro-icon-wrapper": {
           margin: "0 !important",
@@ -116,7 +118,7 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
                   color={colors.grey[100]}
                   sx={{ fontWeight: "bold" }}
                 >
-                  ADMINIS
+                  GINIX DASH
                 </Typography>
                 <IconButton 
                   onClick={() => setIsCollapsed(!isCollapsed)}
@@ -215,6 +217,13 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
               selected={selected}
               setSelected={setSelected}
             />
+            <Item
+              title="Serial Number Generator"
+              to="/serialno"
+              icon={<QrCodeIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
 
             <Typography
               variant="h6"
@@ -245,41 +254,7 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
               setSelected={setSelected}
             />
 
-            <Typography
-              variant="h6"
-              color={colors.grey[300]}
-              sx={{ m: "15px 0 5px 15px", fontWeight: "600", fontSize: "12px" }}
-            >
-              Charts
-            </Typography>
-            <Item
-              title="Bar Chart"
-              to="/bar"
-              icon={<BarChartOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Pie Chart"
-              to="/pie"
-              icon={<PieChartOutlineOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Line Chart"
-              to="/line"
-              icon={<TimelineOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Geography Chart"
-              to="/geography"
-              icon={<MapOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
+          
           </Box>
         </Menu>
       </ProSidebar>

@@ -1898,3 +1898,48 @@ export const getUpdatedProductionOrders = () => {
     };
   });
 };
+
+// Daily target achievement records
+// Stores data about daily target achievements for each stage
+export const mockDailyTargetRecords = [
+  {
+    id: 1,
+    date: "2025-09-28",
+    stages: [
+      { stageId: 1, stageName: "Stage 1", target: 80, achieved: 75, percentage: 93.75 },
+      { stageId: 2, stageName: "Stage 2", target: 80, achieved: 68, percentage: 85 },
+      { stageId: 3, stageName: "Final Stage", target: 80, achieved: 45, percentage: 56.25 },
+      { stageId: 4, stageName: "Rework Stage", target: 10, achieved: 3, percentage: 30 }
+    ]
+  },
+  {
+    id: 2,
+    date: "2025-09-29",
+    stages: [
+      { stageId: 1, stageName: "Stage 1", target: 80, achieved: 82, percentage: 102.5 },
+      { stageId: 2, stageName: "Stage 2", target: 80, achieved: 76, percentage: 95 },
+      { stageId: 3, stageName: "Final Stage", target: 80, achieved: 52, percentage: 65 },
+      { stageId: 4, stageName: "Rework Stage", target: 10, achieved: 5, percentage: 50 }
+    ]
+  },
+  {
+    id: 3,
+    date: "2025-09-30",
+    stages: [
+      { stageId: 1, stageName: "Stage 1", target: 80, achieved: 79, percentage: 98.75 },
+      { stageId: 2, stageName: "Stage 2", target: 80, achieved: 71, percentage: 88.75 },
+      { stageId: 3, stageName: "Final Stage", target: 80, achieved: 48, percentage: 60 },
+      { stageId: 4, stageName: "Rework Stage", target: 10, achieved: 2, percentage: 20 }
+    ]
+  },
+  {
+    id: 4,
+    date: "2025-10-01",
+    stages: [
+      { stageId: 1, stageName: "Stage 1", target: 80, achieved: 86, percentage: 107.5 },
+      { stageId: 2, stageName: "Stage 2", target: 80, achieved: 78, percentage: 97.5 },
+      { stageId: 3, stageName: "Final Stage", target: 80, achieved: 59, percentage: 73.75 },
+      { stageId: 4, stageName: "Rework Stage", target: 10, achieved: 4, percentage: 40 }
+    ]
+  }
+];
