@@ -966,7 +966,7 @@ const SerialNumber = () => {
                 </Box>
               </Box>
             </CardContent>
-          </Card>
+          <Card />
         )}
         
         {/* Stats Card */}
