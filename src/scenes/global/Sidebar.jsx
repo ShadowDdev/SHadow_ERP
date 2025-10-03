@@ -16,6 +16,9 @@ import PieChartOutlineOutlinedIcon from "@mui/icons-material/PieChartOutlineOutl
 import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
+import TrainOutlinedIcon from "@mui/icons-material/TrainOutlined";
+import SettingsIcon from "@mui/icons-material/Settings";
+import QrCodeIcon from "@mui/icons-material/QrCode";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
@@ -36,10 +39,9 @@ const Item = ({ title, to, icon, selected, setSelected }) => {
   );
 };
 
-const Sidebar = () => {
+const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const [selected, setSelected] = useState("Dashboard");
 
   return (
@@ -52,25 +54,44 @@ const Sidebar = () => {
         },
         "& .pro-icon-wrapper": {
           backgroundColor: "transparent !important",
+          display: "flex !important",
+          justifyContent: "center !important",
+          alignItems: "center !important",
         },
         "& .pro-inner-item": {
-          padding: "8px 35px 8px 20px !important",
+          padding: isCollapsed ? "8px !important" : "8px 35px 8px 20px !important",
           borderRadius: "8px !important",
           margin: "2px 8px !important",
           transition: "all 0.3s ease !important",
+          display: "flex !important",
+          justifyContent: isCollapsed ? "center !important" : "flex-start !important",
+          alignItems: "center !important",
         },
         "& .pro-inner-item:hover": {
           color: "#868dfb !important",
           backgroundColor: `${colors.primary[500]} !important`,
-          transform: "translateX(3px) !important",
+          transform: isCollapsed ? "scale(1.1) !important" : "translateX(3px) !important",
         },
         "& .pro-menu-item.active": {
           color: "#6870fa !important",
           backgroundColor: `${colors.blueAccent[800]} !important`,
         },
+        "& .pro-sidebar.collapsed .pro-inner-item": {
+          padding: "12px !important",
+          justifyContent: "center !important",
+          textAlign: "center !important",
+          margin: "4px 8px !important",
+        },
+        "& .pro-sidebar.collapsed .pro-icon-wrapper": {
+          margin: "0 !important",
+        },
         height: "100vh",
-        position: "sticky",
+        position: "fixed",
         top: 0,
+        left: 0,
+        zIndex: 1000,
+        overflowY: "auto",
+        width: isCollapsed ? "80px" : "250px",
       }}
     >
       <ProSidebar collapsed={isCollapsed}>
@@ -97,7 +118,7 @@ const Sidebar = () => {
                   color={colors.grey[100]}
                   sx={{ fontWeight: "bold" }}
                 >
-                  ADMINIS
+                  GINIX DASH
                 </Typography>
                 <IconButton 
                   onClick={() => setIsCollapsed(!isCollapsed)}
@@ -182,6 +203,27 @@ const Sidebar = () => {
               selected={selected}
               setSelected={setSelected}
             />
+            <Item
+              title="Stages Management"
+              to="/stages-management"
+              icon={<SettingsIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
+              title="Station"
+              to="/station"
+              icon={<TrainOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
+              title="Serial Number Generator"
+              to="/serialno"
+              icon={<QrCodeIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
 
             <Typography
               variant="h6"
@@ -212,41 +254,7 @@ const Sidebar = () => {
               setSelected={setSelected}
             />
 
-            <Typography
-              variant="h6"
-              color={colors.grey[300]}
-              sx={{ m: "15px 0 5px 15px", fontWeight: "600", fontSize: "12px" }}
-            >
-              Charts
-            </Typography>
-            <Item
-              title="Bar Chart"
-              to="/bar"
-              icon={<BarChartOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Pie Chart"
-              to="/pie"
-              icon={<PieChartOutlineOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Line Chart"
-              to="/line"
-              icon={<TimelineOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Geography Chart"
-              to="/geography"
-              icon={<MapOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
+          
           </Box>
         </Menu>
       </ProSidebar>

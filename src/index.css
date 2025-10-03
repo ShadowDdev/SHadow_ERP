@@ -58,5 +58,23 @@ body,
   backdrop-filter: blur(10px);
   background: rgba(255, 255, 255, 0.05);
   border-radius: 0;
-  margin-left: 0;
+  margin-left: 250px;
+  transition: margin-left 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Adjust content margin when sidebar is collapsed */
+.content.sidebar-collapsed {
+  margin-left: 80px;
+}
+
+/* Responsive design for mobile */
+@media (max-width: 768px) {
+  .content {
+    margin-left: 0;
+  }
+  
+  .content.sidebar-collapsed {
+    margin-left: 0;
+  }
 }
