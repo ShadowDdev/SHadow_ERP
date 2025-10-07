@@ -11,14 +11,13 @@ import ReceiptOutlinedIcon from "@mui/icons-material/ReceiptOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
-import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
-import PieChartOutlineOutlinedIcon from "@mui/icons-material/PieChartOutlineOutlined";
-import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
+import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import TrainOutlinedIcon from "@mui/icons-material/TrainOutlined";
 import SettingsIcon from "@mui/icons-material/Settings";
 import QrCodeIcon from "@mui/icons-material/QrCode";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
@@ -253,7 +252,35 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
               selected={selected}
               setSelected={setSelected}
             />
+            <Item
+              title="Visual Station"
+              to="/visual-station"
+              icon={<VisibilityOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
+              title="Rework Station"
+              to="/rework-station"
+              icon={<BuildOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
 
+            <Typography
+              variant="h6"
+              color={colors.grey[300]}
+              sx={{ m: "15px 0 5px 20px" }}
+            >
+              Test Pages
+            </Typography>
+            <Item
+              title="File System Test"
+              to="/file-system-test"
+              icon={<FolderOpenOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
           
           </Box>
         </Menu>

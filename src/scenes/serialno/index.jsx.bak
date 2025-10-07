@@ -1,0 +1,1650 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Box, Typography, TextField, Button, Card, CardContent, Grid, Divider, Alert, Snackbar, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, RadioGroup, Radio, FormControlLabel, Switch } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { tokens } from "../../theme";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DownloadIcon from "@mui/icons-material/Download";
+import SaveAltIcon from "@mui/icons-material/SaveAlt";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import QrCodeIcon from "@mui/icons-material/QrCode";
+import { QRCodeCanvas } from "qrcode.react";
+import JSZip from "jszip";
+import { styled } from '@mui/material/styles';
+import { keyframes } from '@mui/system';
+
+// Animations
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+// Styled Components for game theme
+const GameCard = styled(Card)(({ theme, colors }) => ({
+  background: `linear-gradient(135deg, ${colors.primary[400]} 0%, ${colors.primary[500]} 100%)`,
+  borderRadius: '12px',
+  boxShadow: '0 8px 16px rgba(0, 0, 0, 0.2)',
+  border: `1px solid ${colors.greenAccent[500]}`,
+  margin: '10px 0',
+  animation: `${fadeIn} 0.5s ease-out`,
+  position: 'relative',
+  overflow: 'hidden',
+  '&:before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: '100px',
+    height: '100px',
+    background: `linear-gradient(135deg, transparent 50%, ${colors.greenAccent[500]}20 50%)`,
+    borderRadius: '0 0 0 100px',
+  }
+}));
+
+const GameTextField = styled(TextField)(({ theme, colors }) => ({
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '8px',
+    backgroundColor: colors.primary[400],
+    '&:hover fieldset': {
+      borderColor: colors.greenAccent[500],
+    },
+    '&.Mui-focused fieldset': {
+      borderColor: colors.greenAccent[400],
+      borderWidth: '2px',
+    }
+  },
+  '& .MuiInputLabel-root': {
+    color: colors.grey[100],
+  },
+  marginBottom: '16px',
+}));
+
+const GameButton = styled(Button)(({ theme, colors }) => ({
+  borderRadius: '8px',
+  padding: '8px 16px',
+  background: `linear-gradient(135deg, ${colors.greenAccent[500]} 0%, ${colors.greenAccent[700]} 100%)`,
+  color: '#111',
+  fontWeight: 'bold',
+  transition: 'all 0.3s',
+  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
+  '&:hover': {
+    background: `linear-gradient(135deg, ${colors.greenAccent[400]} 0%, ${colors.greenAccent[600]} 100%)`,
+    transform: 'translateY(-2px)',
+    boxShadow: '0 6px 12px rgba(0, 0, 0, 0.3)',
+  },
+  '&:active': {
+    transform: 'translateY(1px)',
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+  }
+}));
+
+const GameHeading = styled(Typography)(({ theme, colors }) => ({
+  color: colors.greenAccent[500],
+  fontWeight: 'bold',
+  margin: '12px 0',
+  textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+}));
+
+const SerialNumber = () => {
+  const theme = useTheme();
+  const colors = tokens(theme.palette.mode);
+  
+  // Add navigation state for the game menu
+  
+  // State for model name, date and starting number inputs
+  const [modelName, setModelName] = useState("");
+  const [batchCount, setBatchCount] = useState(10);
+  const [startingNumber, setStartingNumber] = useState(1);
+  const [endNumber, setEndNumber] = useState(startingNumber + batchCount - 1);
+  const [generatedSerials, setGeneratedSerials] = useState([]);
+  const [useEndNumber, setUseEndNumber] = useState(false);
+  const [generationHistory, setGenerationHistory] = useState(() => {
+    const saved = localStorage.getItem("generationHistory");
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  // Dialog state for next-day options
+  const [nextDayDialog, setNextDayDialog] = useState({
+    open: false,
+    lastNumber: 0,
+    lastDate: "",
+    continuationOption: "continue" // continue or custom
+  });
+  
+  // State for maintaining a record of all generated serial numbers to ensure uniqueness
+  const [allGeneratedSerials, setAllGeneratedSerials] = useState(() => {
+    const saved = localStorage.getItem("allGeneratedSerials");
+    return saved ? JSON.parse(saved) : {};
+  });
+  
+  // State for tracking the last number used for each model
+  const [modelSequenceTracker, setModelSequenceTracker] = useState(() => {
+    const saved = localStorage.getItem("modelSequenceTracker");
+    return saved ? JSON.parse(saved) : {};
+  });
+  
+  // Notification state
+  const [notification, setNotification] = useState({
+    open: false,
+    message: "",
+    severity: "success" // success, error, warning, info
+  });
+  
+  // QR code related state
+  const [showQRCodes, setShowQRCodes] = useState(false);
+  const [qrCodeSize, setQRCodeSize] = useState(128);
+  const qrCodesRef = useRef({}); // For storing QR code refs to download
+
+  // Helper function to get current month key in format YYYY-MM
+  const getCurrentMonthKey = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    return `${year}-${month}`;
+  };
+
+  // Save all generated serials to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("allGeneratedSerials", JSON.stringify(allGeneratedSerials));
+  }, [allGeneratedSerials]);
+  
+  // Save model sequence tracker to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("modelSequenceTracker", JSON.stringify(modelSequenceTracker));
+  }, [modelSequenceTracker]);
+  
+  // Save generation history to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("generationHistory", JSON.stringify(generationHistory));
+  }, [generationHistory]);
+  
+  // Check if we're starting a new day for this model and set starting number accordingly
+  useEffect(() => {
+    if (!modelName) return;
+    
+    const modelData = modelSequenceTracker[modelName];
+    if (modelData) {
+      const today = new Date().toLocaleDateString();
+      
+      // If last generation was on a different day, show dialog for continuation options
+      if (modelData.lastDate !== today) {
+        setNextDayDialog({
+          open: true,
+          lastNumber: modelData.lastNumber,
+          lastDate: modelData.lastDate,
+          continuationOption: "continue"
+        });
+      } else {
+        // If same day, just continue from the last number
+        setStartingNumber(modelData.lastNumber + 1);
+      }
+    } else {
+      // First time using this model, start from 1
+      setStartingNumber(1);
+    }
+  }, [modelName, modelSequenceTracker]);
+  
+  // Function to download serials as CSV
+  const downloadSerials = (serials, filename) => {
+    const csvContent = serials.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${filename}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    setNotification({
+      open: true,
+      message: "Serial numbers downloaded as CSV",
+      severity: "success"
+    });
+  };
+  
+  // Download all serial numbers for a specific model and month
+  const downloadMonthlySerials = (modelName, monthKey) => {
+    if (!allGeneratedSerials[modelName] || !allGeneratedSerials[modelName][monthKey]) {
+      return;
+    }
+    
+    const serials = allGeneratedSerials[modelName][monthKey];
+    const monthDate = new Date(monthKey + "-01");
+    const monthName = monthDate.toLocaleString('default', { month: 'long' });
+    const year = monthDate.getFullYear();
+    
+    const filename = `${modelName}-${monthName}-${year}`;
+    downloadSerials(serials, filename);
+  };
+  
+  // Export data to JSON file
+  const exportDataAsJson = async (data, filename = "serial-data") => {
+    // Check if running in Electron
+    if (window.electron) {
+      try {
+        const defaultPath = `${filename}-${new Date().toISOString().slice(0, 10)}.json`;
+        
+        // Show save dialog
+        const filePath = await window.electron.saveFileDialog({
+          title: 'Save JSON File',
+          defaultPath: defaultPath,
+          filters: [{ name: 'JSON Files', extensions: ['json'] }]
+        });
+        
+        if (filePath) {
+          // Convert data to JSON string
+          const jsonContent = JSON.stringify(data, null, 2);
+          
+          // Write file
+          await window.electron.writeFile(filePath, jsonContent);
+          
+          // Try to show the file in folder (open file explorer to the location)
+          try {
+            console.log(`Opening location for file: ${filePath}`);
+            if (window.electron.openContainingFolder) {
+              await window.electron.openContainingFolder(filePath);
+              console.log('File location opened successfully using openContainingFolder');
+            } else if (window.electron.openInExplorer) {
+              await window.electron.openInExplorer(filePath);
+              console.log('File location opened successfully using openInExplorer');
+            } else {
+              console.warn('No file location opening methods available');
+            }
+          } catch (openError) {
+            console.error(`Error opening file location: ${openError.message}`);
+            // Continue execution even if showing the file fails
+          }
+          
+          setNotification({
+            open: true,
+            message: `Data exported to ${filePath}`,
+            severity: "success"
+          });
+        }
+      } catch (error) {
+        setNotification({
+          open: true,
+          message: `Error exporting data: ${error.message}`,
+          severity: "error"
+        });
+      }
+    } else {
+      // Fallback to browser download if not running in Electron
+      const jsonContent = JSON.stringify(data, null, 2); // Pretty print with 2-space indentation
+      const blob = new Blob([jsonContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${filename}-${new Date().toISOString().slice(0, 10)}.json`);
+      link.style.visibility = "hidden";
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setNotification({
+        open: true,
+        message: "Data exported as JSON file",
+        severity: "success"
+      });
+    }
+  };
+  
+  // Export all locally saved data to a JSON file
+  const exportAllDataAsJson = () => {
+    const allData = {
+      allGeneratedSerials,
+      modelSequenceTracker,
+      generationHistory
+    };
+    
+    exportDataAsJson(allData, "serial-numbers-data");
+  };
+  
+  // Export model data to JSON file
+  const exportModelDataAsJson = (modelName) => {
+    if (!allGeneratedSerials[modelName]) {
+      return;
+    }
+    
+    const modelData = {
+      serialNumbers: allGeneratedSerials[modelName],
+      sequenceInfo: modelSequenceTracker[modelName],
+      history: generationHistory.filter(item => item.modelName === modelName)
+    };
+    
+    exportDataAsJson(modelData, `${modelName}-data`);
+  };
+  
+  // Copy text to clipboard with optional notification message
+  const copyToClipboard = (text, customMessage) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setNotification({
+        open: true,
+        message: customMessage || "Copied to clipboard",
+        severity: "success"
+      });
+    });
+  };
+  
+  // Download QR code as PNG
+  const downloadQRCode = async (serial, index) => {
+    // Get the QR code canvas
+    const qrCanvas = qrCodesRef.current[index];
+    if (!qrCanvas) return;
+
+    // Check if running in Electron
+    if (window.electron) {
+      try {
+        const defaultPath = `QR-${serial}-${new Date().toISOString().slice(0, 10)}.png`;
+        
+        // Show save dialog
+        const filePath = await window.electron.saveFileDialog({
+          title: 'Save QR Code Image',
+          defaultPath: defaultPath,
+          filters: [{ name: 'PNG Images', extensions: ['png'] }]
+        });
+        
+        if (filePath) {
+          // Get image data from canvas
+          const imageData = qrCanvas.toDataURL("image/png").replace(/^data:image\/png;base64,/, "");
+          
+          // Write file (base64 encoded data)
+          await window.electron.writeFile(filePath, Buffer.from(imageData, 'base64'));
+          
+          // Try to show the file in folder (open file explorer to the location)
+          try {
+            console.log(`Opening location for QR code: ${filePath}`);
+            if (window.electron.openContainingFolder) {
+              await window.electron.openContainingFolder(filePath);
+              console.log('QR code location opened successfully using openContainingFolder');
+            } else if (window.electron.openInExplorer) {
+              await window.electron.openInExplorer(filePath);
+              console.log('QR code location opened successfully using openInExplorer');
+            } else {
+              console.warn('No file location opening methods available');
+            }
+          } catch (openError) {
+            console.error(`Error opening QR code location: ${openError.message}`);
+            // Continue execution even if showing the file fails
+          }
+          
+          setNotification({
+            open: true,
+            message: `QR code saved to ${filePath}`,
+            severity: "success"
+          });
+        }
+      } catch (error) {
+        setNotification({
+          open: true,
+          message: `Error saving QR code: ${error.message}`,
+          severity: "error"
+        });
+      }
+    } else {
+      // Fallback to browser download if not running in Electron
+      // Create a temporary link element
+      const link = document.createElement("a");
+      link.href = qrCanvas.toDataURL("image/png");
+      link.download = `QR-${serial}-${new Date().toISOString().slice(0, 10)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setNotification({
+        open: true,
+        message: `QR code downloaded for ${serial}`,
+        severity: "success"
+      });
+    }
+  };
+
+  // Download all QR codes as a zip file
+  const downloadAllQRCodes = async () => {
+    // Create a new zip file
+    const zip = new JSZip();
+    
+    // Add each QR code to the zip
+    for (let i = 0; i < generatedSerials.length; i++) {
+      const serial = generatedSerials[i];
+      const qrCanvas = qrCodesRef.current[i];
+      if (!qrCanvas) continue;
+      
+      // Get the data URL and convert it to a blob
+      const dataUrl = qrCanvas.toDataURL("image/png");
+      const data = dataUrl.split(',')[1];
+      zip.file(`QR-${serial}.png`, data, { base64: true });
+    }
+    
+    // Generate the zip file
+    const zipContent = await zip.generateAsync({ type: window.electron ? "uint8array" : "blob" });
+    
+    // Check if running in Electron
+    if (window.electron) {
+      try {
+        const defaultPath = `${modelName}-QR-codes-${new Date().toISOString().slice(0, 10)}.zip`;
+        
+        // Show save dialog
+        const filePath = await window.electron.saveFileDialog({
+          title: 'Save QR Codes ZIP',
+          defaultPath: defaultPath,
+          filters: [{ name: 'ZIP Archives', extensions: ['zip'] }]
+        });
+        
+        if (filePath) {
+          // Write zip file to disk
+          await window.electron.writeFile(filePath, zipContent);
+          
+          // Try to show the file in folder (open file explorer to the location)
+          try {
+            console.log(`Opening location for ZIP file: ${filePath}`);
+            if (window.electron.openContainingFolder) {
+              await window.electron.openContainingFolder(filePath);
+              console.log('ZIP file location opened successfully using openContainingFolder');
+            } else if (window.electron.openInExplorer) {
+              await window.electron.openInExplorer(filePath);
+              console.log('ZIP file location opened successfully using openInExplorer');
+            } else {
+              console.warn('No file location opening methods available');
+            }
+          } catch (openError) {
+            console.error(`Error opening ZIP file location: ${openError.message}`);
+            // Continue execution even if showing the file fails
+          }
+          
+          setNotification({
+            open: true,
+            message: `All QR codes saved to ${filePath}`,
+            severity: "success"
+          });
+        }
+      } catch (error) {
+        setNotification({
+          open: true,
+          message: `Error saving QR codes: ${error.message}`,
+          severity: "error"
+        });
+      }
+    } else {
+      // Fallback to browser download if not running in Electron
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(zipContent);
+      link.download = `${modelName}-QR-codes-${new Date().toISOString().slice(0, 10)}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setNotification({
+        open: true,
+        message: `All QR codes downloaded as ZIP`,
+        severity: "success"
+      });
+    }
+  };
+  
+  // Handle closing the notification
+  const handleCloseNotification = () => {
+    setNotification({...notification, open: false});
+  };
+  
+  // Handle next day dialog option change
+  const handleNextDayOptionChange = (event) => {
+    setNextDayDialog(prev => ({
+      ...prev,
+      continuationOption: event.target.value
+    }));
+  };
+  
+  // Handle next day dialog custom starting number change
+  const handleCustomStartingNumberChange = (event) => {
+    const value = parseInt(event.target.value) || 1;
+    setNextDayDialog(prev => ({
+      ...prev,
+      customStartingNumber: value
+    }));
+  };
+  
+  // Handle closing the next day dialog
+  const handleNextDayDialogClose = () => {
+    if (nextDayDialog.continuationOption === "continue") {
+      // Continue from the last number + 1
+      setStartingNumber(nextDayDialog.lastNumber + 1);
+    } else {
+      // Use custom starting number if provided, otherwise use 1
+      setStartingNumber(nextDayDialog.customStartingNumber || 1);
+    }
+    
+    setNextDayDialog(prev => ({
+      ...prev,
+      open: false
+    }));
+  };
+  
+  // Define function to generate serial numbers
+  const generateSerialNumbers = () => {
+    if (!modelName) {
+      setNotification({
+        open: true,
+        message: "Please enter a model name",
+        severity: "error"
+      });
+      return;
+    }
+
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = String(today.getFullYear()).slice(-2);
+    const dateStr = `${day}${month}${year}`;
+    
+    const newSerials = [];
+    const end = useEndNumber ? endNumber : startingNumber + batchCount - 1;
+    
+    for (let i = startingNumber; i <= end; i++) {
+      const serialNum = String(i).padStart(4, '0');
+      const serialCode = `${modelName}-${dateStr}-${serialNum}`;
+      newSerials.push(serialCode);
+    }
+    
+    setGeneratedSerials(newSerials);
+    
+    // Track the last number generated for this model
+    const lastNumber = end;
+    const today_str = today.toLocaleDateString();
+    
+    setModelSequenceTracker(prev => ({
+      ...prev,
+      [modelName]: {
+        lastNumber,
+        lastDate: today_str
+      }
+    }));
+    
+    // Add to generation history
+    const historyItem = {
+      modelName,
+      date: today.toISOString(),
+      startingNumber,
+      count: newSerials.length,
+      serials: newSerials
+    };
+    
+    setGenerationHistory(prev => [historyItem, ...prev]);
+    
+    // Save to allGeneratedSerials by month
+    const monthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    
+    setAllGeneratedSerials(prev => {
+      const modelSerials = prev[modelName] || {};
+      const monthSerials = modelSerials[monthKey] || [];
+      
+      return {
+        ...prev,
+        [modelName]: {
+          ...modelSerials,
+          [monthKey]: [...monthSerials, ...newSerials]
+        }
+      };
+    });
+    
+    setNotification({
+      open: true,
+      message: `Generated ${newSerials.length} serial numbers`,
+      severity: "success"
+    });
+  };
+  
+  // Main Serial Generator View
+  return (
+            <Divider sx={{ my: 2 }} />
+            
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <GameCard colors={colors}>
+                  <CardContent>
+                    <GameHeading variant="h5" colors={colors}>QR Code Settings</GameHeading>
+                    <GameTextField
+                      label="QR Code Size (px)"
+                      type="number"
+                      value={qrCodeSize}
+                      onChange={(e) => setQRCodeSize(Math.max(64, Math.min(512, parseInt(e.target.value) || 128)))}
+                      fullWidth
+                      colors={colors}
+                      InputProps={{ inputProps: { min: 64, max: 512 } }}
+                    />
+                    <Typography variant="body2" sx={{ mt: 1, color: colors.grey[300] }}>
+                      Adjust the size of generated QR codes (between 64px and 512px)
+                    </Typography>
+                  </CardContent>
+                </GameCard>
+              </Grid>
+              
+              <Grid item xs={12} md={6}>
+                <GameCard colors={colors}>
+                  <CardContent>
+                    <GameHeading variant="h5" colors={colors}>Data Management</GameHeading>
+                    <GameButton 
+                      colors={colors}
+                      fullWidth 
+                      sx={{ mb: 2 }}
+                      onClick={() => {
+                        localStorage.removeItem("generationHistory");
+                        localStorage.removeItem("allGeneratedSerials");
+                        localStorage.removeItem("modelSequenceTracker");
+                        setGenerationHistory([]);
+                        setAllGeneratedSerials({});
+                        setModelSequenceTracker({});
+                        setNotification({
+                          open: true,
+                          message: "All data has been reset",
+                          severity: "success"
+                        });
+                      }}
+                    >
+                      Reset All Data
+                    </GameButton>
+                    <Typography variant="body2" sx={{ color: colors.grey[300] }}>
+                      Warning: This will delete all saved serial numbers and history
+                    </Typography>
+                  </CardContent>
+                </GameCard>
+              </Grid>
+            </Grid>
+            
+            <Box mt={4} display="flex" justifyContent="center">
+              <GameButton colors={colors} onClick={handleReturnToMenu}>
+                Return to Main Menu
+              </GameButton>
+            </Box>
+          </CardContent>
+        </GameCard>
+      </Box>
+    );
+  }
+  
+  // For profile view
+  if (currentView === 'profile') {
+    return (
+      <Box m="20px">
+        <GameCard colors={colors}>
+          <CardContent>
+            <GameHeading variant="h3" colors={colors}>Operator Profile</GameHeading>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+              <Typography variant="h5">Your Production Statistics</Typography>
+              <GameButton colors={colors} onClick={handleReturnToMenu}>Return to Main Menu</GameButton>
+            </Box>
+            <Divider sx={{ my: 2 }} />
+            
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={4}>
+                <GameCard colors={colors}>
+                  <CardContent>
+                    <GameHeading variant="h5" colors={colors}>Total Serials</GameHeading>
+                    <Typography variant="h3" sx={{ textAlign: 'center', color: colors.greenAccent[300] }}>
+                      {Object.keys(allGeneratedSerials).length}
+                    </Typography>
+                    <Typography variant="body2" sx={{ textAlign: 'center', color: colors.grey[300] }}>
+                      Serial numbers generated
+                    </Typography>
+                  </CardContent>
+                </GameCard>
+              </Grid>
+              
+              <Grid item xs={12} md={4}>
+                <GameCard colors={colors}>
+                  <CardContent>
+                    <GameHeading variant="h5" colors={colors}>Models</GameHeading>
+                    <Typography variant="h3" sx={{ textAlign: 'center', color: colors.greenAccent[300] }}>
+                      {Object.keys(modelSequenceTracker).length}
+                    </Typography>
+                    <Typography variant="body2" sx={{ textAlign: 'center', color: colors.grey[300] }}>
+                      Different models tracked
+                    </Typography>
+                  </CardContent>
+                </GameCard>
+              </Grid>
+              
+              <Grid item xs={12} md={4}>
+                <GameCard colors={colors}>
+                  <CardContent>
+                    <GameHeading variant="h5" colors={colors}>Batches</GameHeading>
+                    <Typography variant="h3" sx={{ textAlign: 'center', color: colors.greenAccent[300] }}>
+                      {generationHistory.length}
+                    </Typography>
+                    <Typography variant="body2" sx={{ textAlign: 'center', color: colors.grey[300] }}>
+                      Total generation batches
+                    </Typography>
+                  </CardContent>
+                </GameCard>
+              </Grid>
+            </Grid>
+            
+            <Box mt={4} display="flex" justifyContent="center">
+              <GameButton colors={colors} onClick={handleReturnToMenu}>
+                Return to Main Menu
+              </GameButton>
+            </Box>
+          </CardContent>
+        </GameCard>
+      </Box>
+    );
+  }
+  
+  // Main Serial Generator View
+  return (
+    <Box 
+      sx={{ 
+        minHeight: "100vh",
+        backgroundColor: colors.primary[500],
+        p: 4,
+        width: "100%",
+        background: `linear-gradient(135deg, ${colors.primary[600]} 0%, ${colors.primary[500]} 100%)`,
+      }}
+    >
+      {/* Main content area */}
+      <Box 
+        sx={{ 
+          maxWidth: "1400px",
+          margin: "0 auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 4
+        }}
+      >
+        {/* Header */}
+        <Box sx={{ mb: 5, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <Box>
+            <Typography 
+              variant="h2" 
+              color={colors.grey[100]} 
+              fontWeight="bold"
+              sx={{
+                fontSize: "2.5rem",
+                letterSpacing: "0.5px",
+                textShadow: "2px 2px 4px rgba(0, 0, 0, 0.3)"
+              }}
+            >
+              Serial Number Generator
+            </Typography>
+            <Typography 
+              variant="body1" 
+              color={colors.grey[300]} 
+              sx={{ 
+                mt: 1,
+                fontSize: "1rem",
+                letterSpacing: "0.5px",
+                opacity: 0.8
+              }}
+            >
+              Format: ModelName + Date(DDMMYY) + SequentialNumber(0001)
+            </Typography>
+          </Box>
+        </Box>
+        
+        {/* Generator Card */}
+        <Card 
+          sx={{ 
+            backgroundColor: colors.primary[400], 
+            borderRadius: "12px",
+            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+            overflow: "hidden",
+            border: `1px solid ${colors.primary[300]}`,
+          }}
+        >
+          <CardContent sx={{ p: 0 }}>
+            <Box sx={{ 
+              p: 3, 
+              borderBottom: `1px solid ${colors.primary[300]}`,
+              background: `linear-gradient(to right, ${colors.primary[400]}, ${colors.primary[500]})`,
+            }}>
+              <Typography 
+                variant="h4" 
+                color={colors.blueAccent[300]} 
+                fontWeight="bold" 
+                sx={{ 
+                  letterSpacing: "0.5px",
+                }}
+              >
+                Generate Serial Numbers
+              </Typography>
+            </Box>
+            
+            <Box sx={{ p: 4 }}>
+              <Grid container spacing={3}>
+                {/* Model Name Input */}
+                <Grid item xs={12} md={4}>
+                  <Typography variant="subtitle1" sx={{ mb: 1, color: colors.grey[200], fontWeight: "500" }}>
+                    Model Name
+                  </Typography>
+                  <TextField
+                    fullWidth
+                    variant="outlined"
+                    value={modelName}
+                    onChange={(e) => setModelName(e.target.value)}
+                    placeholder="Enter model name"
+                    required
+                    error={!modelName && generatedSerials.length > 0}
+                    helperText={!modelName && generatedSerials.length > 0 ? "Model name is required" : ""}
+                    InputProps={{
+                      sx: {
+                        backgroundColor: colors.primary[500],
+                        color: colors.grey[100],
+                        height: "56px",
+                        fontSize: "1.1rem",
+                        borderRadius: "8px",
+                        "& .MuiOutlinedInput-notchedOutline": {
+                          borderColor: !modelName && generatedSerials.length > 0 ? colors.redAccent[400] : colors.grey[700],
+                        },
+                        "&:hover .MuiOutlinedInput-notchedOutline": {
+                          borderColor: colors.blueAccent[400],
+                        },
+                        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                          borderColor: colors.blueAccent[300],
+                        }
+                      }
+                    }}
+                  />
+                </Grid>
+                
+                {/* Starting Number Input */}
+                <Grid item xs={12} md={4}>
+                  <Typography variant="subtitle1" sx={{ mb: 1, color: colors.grey[200], fontWeight: "500" }}>
+                    Starting Number
+                  </Typography>
+                  <TextField
+                    fullWidth
+                    variant="outlined"
+                    type="number"
+                    value={startingNumber}
+                    onChange={(e) => {
+                      const value = parseInt(e.target.value) || 1;
+                      setStartingNumber(value);
+                      if (useEndNumber) {
+                        // When using end number mode, update batch count based on new starting number
+                        setBatchCount(Math.max(0, endNumber - value + 1));
+                      } else {
+                        // When using batch count mode, update end number based on new starting number
+                        setEndNumber(value + batchCount - 1);
+                      }
+                    }}
+                    placeholder="Starting serial number"
+                    InputProps={{
+                      sx: {
+                        backgroundColor: colors.primary[500],
+                        color: colors.grey[100],
+                        height: "56px",
+                        fontSize: "1.1rem",
+                        borderRadius: "8px",
+                        "& .MuiOutlinedInput-notchedOutline": {
+                          borderColor: colors.grey[700],
+                        },
+                        "&:hover .MuiOutlinedInput-notchedOutline": {
+                          borderColor: colors.blueAccent[400],
+                        },
+                        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                          borderColor: colors.blueAccent[300],
+                        }
+                      },
+                      inputProps: { min: 1, max: 9999 }
+                    }}
+                    helperText="Starting number for the sequence (1-9999)"
+                    FormHelperTextProps={{
+                      sx: { color: colors.grey[400], ml: 1, mt: 0.5 }
+                    }}
+                  />
+                </Grid>
+                
+                {/* Quantity Input */}
+                <Grid item xs={12} md={4}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Typography variant="subtitle1" sx={{ color: colors.grey[200], fontWeight: "500" }}>
+                      {useEndNumber ? "End Number" : "Batch Count"}
+                    </Typography>
+                    <Button
+                      variant="text"
+                      size="small"
+                      onClick={() => setUseEndNumber(!useEndNumber)}
+                      sx={{ 
+                        color: colors.blueAccent[300],
+                        textTransform: 'none',
+                        '&:hover': {
+                          backgroundColor: 'transparent',
+                          color: colors.blueAccent[200],
+                        }
+                      }}
+                    >
+                      {useEndNumber ? "Switch to Batch Count" : "Switch to End Number"}
+                    </Button>
+                  </Box>
+                  
+                  {useEndNumber ? (
+                    <TextField
+                      fullWidth
+                      variant="outlined"
+                      type="number"
+                      value={endNumber}
+                      onChange={(e) => {
+                        const value = parseInt(e.target.value) || 0;
+                        setEndNumber(value);
+                        if (value > startingNumber) {
+                          setBatchCount(value - startingNumber + 1);
+                        } else {
+                          setBatchCount(0);
+                        }
+                      }}
+                      placeholder="Enter target end number"
+                      InputProps={{
+                        sx: {
+                          backgroundColor: colors.primary[500],
+                          color: colors.grey[100],
+                          height: "56px",
+                          fontSize: "1.1rem",
+                          borderRadius: "8px",
+                          "& .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.grey[700],
+                          },
+                          "&:hover .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.blueAccent[400],
+                          },
+                          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.blueAccent[300],
+                          }
+                        },
+                        inputProps: { min: startingNumber + 1 }
+                      }}
+                      helperText={`Will generate ${Math.max(0, endNumber - startingNumber + 1)} serial numbers (ending at #${endNumber})`}
+                      FormHelperTextProps={{
+                        sx: { color: colors.grey[400], ml: 1, mt: 0.5 }
+                      }}
+                    />
+                  ) : (
+                    <TextField
+                      fullWidth
+                      variant="outlined"
+                      type="number"
+                      value={batchCount}
+                      onChange={(e) => {
+                        const value = parseInt(e.target.value) || 0;
+                        setBatchCount(value);
+                        setEndNumber(startingNumber + value - 1);
+                      }}
+                      placeholder="Enter count"
+                      InputProps={{
+                        sx: {
+                          backgroundColor: colors.primary[500],
+                          color: colors.grey[100],
+                          height: "56px",
+                          fontSize: "1.1rem",
+                          borderRadius: "8px",
+                          "& .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.grey[700],
+                          },
+                          "&:hover .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.blueAccent[400],
+                          },
+                          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                            borderColor: colors.blueAccent[300],
+                          }
+                        },
+                        inputProps: { min: 1, max: 1000 }
+                      }}
+                      helperText={`Will end at serial #${startingNumber + batchCount - 1}`}
+                      FormHelperTextProps={{
+                        sx: { color: colors.grey[400], ml: 1, mt: 0.5 }
+                      }}
+                    />
+                  )}
+                </Grid>
+              </Grid>
+              
+              {/* Generate Button */}
+              <Button
+                variant="contained"
+                fullWidth
+                onClick={generateSerialNumbers}
+                sx={{
+                  backgroundColor: colors.blueAccent[500],
+                  color: colors.grey[100],
+                  fontSize: "1rem",
+                  fontWeight: "bold",
+                  padding: "15px 0",
+                  marginTop: 4,
+                  borderRadius: "8px",
+                  letterSpacing: "1px",
+                  boxShadow: "0 4px 12px rgba(59, 130, 246, 0.3)",
+                  transition: "all 0.2s ease-in-out",
+                  "&:hover": {
+                    backgroundColor: colors.blueAccent[600],
+                    transform: "translateY(-2px)",
+                    boxShadow: "0 6px 16px rgba(59, 130, 246, 0.4)",
+                  }
+                }}
+              >
+                GENERATE SERIAL NUMBERS
+              </Button>
+            </Box>
+          </CardContent>
+        </Card>
+        
+        {/* Generated Serials Card */}
+        {generatedSerials.length > 0 && (
+          <Card 
+            sx={{ 
+              backgroundColor: colors.primary[400], 
+              borderRadius: "12px",
+              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+              overflow: "hidden",
+              border: `1px solid ${colors.primary[300]}`,
+            }}
+          >
+            <CardContent sx={{ p: 0 }}>
+              <Box sx={{ 
+                p: 3, 
+                borderBottom: `1px solid ${colors.primary[300]}`,
+                background: `linear-gradient(to right, ${colors.primary[400]}, ${colors.primary[500]})`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Typography 
+                    variant="h4" 
+                    color={colors.greenAccent[300]} 
+                    fontWeight="bold"
+                    sx={{ letterSpacing: "0.5px" }}
+                  >
+                    Generated Serial Numbers ({generatedSerials.length})
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', ml: 2 }}>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={showQRCodes}
+                          onChange={(e) => setShowQRCodes(e.target.checked)}
+                          color="secondary"
+                        />
+                      }
+                      label="Show QR Codes"
+                    />
+                    
+                    {showQRCodes && (
+                      <Box sx={{ display: 'flex', alignItems: 'center', ml: 2 }}>
+                        <Typography variant="body2" sx={{ mr: 1 }}>Size:</Typography>
+                        <Box sx={{ width: 100 }}>
+                          <input
+                            type="range"
+                            min="80"
+                            max="200"
+                            value={qrCodeSize}
+                            onChange={(e) => setQRCodeSize(Number(e.target.value))}
+                            style={{ width: '100%' }}
+                          />
+                        </Box>
+                        <Typography variant="body2" sx={{ ml: 1 }}>{qrCodeSize}px</Typography>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+                <Box>
+                  {showQRCodes && (
+                    <Button
+                      variant="contained"
+                      startIcon={<QrCodeIcon />}
+                      onClick={downloadAllQRCodes}
+                      sx={{
+                        backgroundColor: colors.redAccent[600],
+                        "&:hover": { 
+                          backgroundColor: colors.redAccent[700],
+                          transform: "translateY(-2px)",
+                        },
+                        transition: "all 0.2s",
+                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                        mr: 2
+                      }}
+                    >
+                      Download All QRs
+                    </Button>
+                  )}
+                  <Button
+                    variant="contained"
+                    startIcon={<DownloadIcon />}
+                    onClick={() => downloadSerials(generatedSerials, `${modelName}-serials`)}
+                    sx={{
+                      backgroundColor: colors.greenAccent[600],
+                      "&:hover": { 
+                        backgroundColor: colors.greenAccent[700],
+                        transform: "translateY(-2px)",
+                      },
+                      transition: "all 0.2s",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                      mr: 2
+                    }}
+                  >
+                    Download CSV
+                  </Button>
+                  <Button
+                    variant="contained"
+                    startIcon={<SaveAltIcon />}
+                    onClick={() => {
+                      const currentBatch = {
+                        modelName,
+                        startingNumber,
+                        batchCount,
+                        serials: generatedSerials,
+                        timestamp: new Date().toISOString()
+                      };
+                      exportDataAsJson(currentBatch, `${modelName}-serials`);
+                    }}
+                    sx={{
+                      backgroundColor: colors.blueAccent[600],
+                      "&:hover": { 
+                        backgroundColor: colors.blueAccent[700],
+                        transform: "translateY(-2px)",
+                      },
+                      transition: "all 0.2s",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                      mr: 2
+                    }}
+                  >
+                    Export JSON
+                  </Button>
+                  <Button
+                    variant="contained"
+                    startIcon={<ContentCopyIcon />}
+                    onClick={() => copyToClipboard(generatedSerials.join("\n"), "All serial numbers copied to clipboard")}
+                    sx={{
+                      backgroundColor: colors.blueAccent[600],
+                      "&:hover": { 
+                        backgroundColor: colors.blueAccent[700],
+                        transform: "translateY(-2px)",
+                      },
+                      transition: "all 0.2s",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)"
+                    }}
+                  >
+                    Copy All
+                  </Button>
+                </Box>
+              </Box>
+              
+              <Box sx={{ p: 3 }}>
+                <Box 
+                  sx={{ 
+                    backgroundColor: colors.primary[500],
+                    borderRadius: "8px",
+                    p: 3,
+                    maxHeight: "300px",
+                    overflowY: "auto",
+                    boxShadow: "inset 0 2px 10px rgba(0, 0, 0, 0.1)"
+                  }}
+                >
+                  <Grid container spacing={2}>
+                    {generatedSerials.map((serial, index) => (
+                      <Grid item xs={12} sm={6} md={showQRCodes ? 6 : 4} lg={showQRCodes ? 4 : 3} key={index}>
+                        <Box 
+                          sx={{
+                            display: "flex",
+                            flexDirection: showQRCodes ? "column" : "row",
+                            justifyContent: "space-between",
+                            alignItems: showQRCodes ? "center" : "center",
+                            p: 1.5,
+                            borderRadius: "6px",
+                            border: `1px solid ${colors.grey[700]}`,
+                            backgroundColor: colors.primary[400],
+                            transition: "all 0.2s",
+                            "&:hover": {
+                              backgroundColor: colors.primary[300],
+                              transform: "translateY(-2px)",
+                              boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+                            }
+                          }}
+                        >
+                          {showQRCodes && (
+                            <Box sx={{ mb: 2 }}>
+                              <QRCodeCanvas
+                                value={serial}
+                                size={qrCodeSize}
+                                bgColor={"#ffffff"}
+                                fgColor={"#000000"}
+                                level={"H"}
+                                includeMargin={true}
+                                ref={el => qrCodesRef.current[index] = el}
+                              />
+                            </Box>
+                          )}
+                          
+                          <Box sx={{ 
+                            width: '100%', 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'center'
+                          }}>
+                            <Typography variant="body1" color={colors.grey[100]} fontWeight="500">
+                              {serial}
+                            </Typography>
+                            <Box>
+                              {showQRCodes && (
+                                <IconButton 
+                                  size="small" 
+                                  onClick={() => downloadQRCode(serial, index)}
+                                  sx={{ 
+                                    color: colors.greenAccent[400],
+                                    mr: 1,
+                                    "&:hover": {
+                                      color: colors.greenAccent[300],
+                                      backgroundColor: "rgba(59, 246, 130, 0.1)"
+                                    }
+                                  }}
+                                >
+                                  <QrCodeIcon fontSize="small" />
+                                </IconButton>
+                              )}
+                              <IconButton 
+                                size="small" 
+                                onClick={() => copyToClipboard(serial)}
+                                sx={{ 
+                                  color: colors.grey[400],
+                                  "&:hover": {
+                                    color: colors.blueAccent[400],
+                                    backgroundColor: "rgba(59, 130, 246, 0.1)"
+                                  }
+                                }}
+                              >
+                                <ContentCopyIcon fontSize="small" />
+                              </IconButton>
+                            </Box>
+                          </Box>
+                        </Box>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        )}
+        
+        {/* History Card */}
+        {generationHistory.length > 0 && (
+          <Card 
+            sx={{ 
+              backgroundColor: colors.primary[400], 
+              borderRadius: "12px",
+              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+              overflow: "hidden",
+              border: `1px solid ${colors.primary[300]}`,
+              mb: 4
+            }}
+          >
+            <CardContent sx={{ p: 0 }}>
+              <Box sx={{ 
+                p: 3, 
+                borderBottom: `1px solid ${colors.primary[300]}`,
+                background: `linear-gradient(to right, ${colors.primary[400]}, ${colors.primary[500]})`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <Typography 
+                  variant="h4" 
+                  color={colors.blueAccent[300]} 
+                  fontWeight="bold" 
+                  sx={{ letterSpacing: "0.5px" }}
+                >
+                  Generation History
+                </Typography>
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<FileDownloadIcon />}
+                  onClick={() => exportDataAsJson(generationHistory, "serial-numbers-history")}
+                  sx={{
+                    backgroundColor: colors.blueAccent[600],
+                    color: colors.grey[100],
+                    "&:hover": {
+                      backgroundColor: colors.blueAccent[700],
+                    }
+                  }}
+                >
+                  Export History JSON
+                </Button>
+              </Box>
+              
+              <Box sx={{ p: 3 }}>
+                <Box 
+                  sx={{ 
+                    backgroundColor: colors.primary[500],
+                    borderRadius: "8px",
+                    maxHeight: "400px",
+                    overflowY: "auto",
+                    boxShadow: "inset 0 2px 10px rgba(0, 0, 0, 0.1)"
+                  }}
+                >
+                  {generationHistory.map((item, index) => (
+                    <Box key={index}>
+                      <Box 
+                        sx={{
+                          p: 2.5,
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          transition: "all 0.2s",
+                          "&:hover": {
+                            backgroundColor: colors.primary[400]
+                          }
+                        }}
+                      >
+                        <Box>
+                          <Typography variant="h5" color={colors.grey[100]} fontWeight="bold">
+                            {item.modelName} {item.startingNumber} → {item.startingNumber + item.count - 1}
+                          </Typography>
+                          <Typography variant="body2" color={colors.grey[300]}>
+                            Generated: {item.timestamp} ({item.count} serials)
+                          </Typography>
+                        </Box>
+                        <Box>
+                          <Button
+                            variant="text"
+                            startIcon={<ContentCopyIcon />}
+                            onClick={() => copyToClipboard(item.serials.join("\n"), `${item.serials.length} serial numbers copied to clipboard`)}
+                            sx={{ 
+                              color: colors.grey[200],
+                              "&:hover": {
+                                color: colors.blueAccent[300]
+                              }
+                            }}
+                          >
+                            Copy
+                          </Button>
+                          <Button
+                            variant="text"
+                            startIcon={<DownloadIcon />}
+                            onClick={() => downloadSerials(item.serials, `${item.modelName}-${item.startingNumber}-${item.startingNumber + item.count - 1}`)}
+                            sx={{ 
+                              color: colors.grey[200], 
+                              ml: 1,
+                              "&:hover": {
+                                color: colors.blueAccent[300]
+                              }
+                            }}
+                          >
+                            CSV
+                          </Button>
+                          <Button
+                            variant="text"
+                            startIcon={<SaveAltIcon />}
+                            onClick={() => exportDataAsJson(item, `${item.modelName}-${item.startingNumber}-${item.startingNumber + item.count - 1}`)}
+                            sx={{ 
+                              color: colors.grey[200], 
+                              ml: 1,
+                              "&:hover": {
+                                color: colors.blueAccent[300]
+                              }
+                            }}
+                          >
+                            JSON
+                          </Button>
+                        </Box>
+                      </Box>
+                      {index < generationHistory.length - 1 && (
+                        <Divider sx={{ borderColor: colors.grey[700], opacity: 0.6 }} />
+                      )}
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
+        )}
+        
+        {/* Stats Card */}
+        {Object.keys(allGeneratedSerials).length > 0 && (
+          <Card 
+            sx={{ 
+              backgroundColor: colors.primary[400], 
+              borderRadius: "12px",
+              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.2)",
+              overflow: "hidden",
+              border: `1px solid ${colors.primary[300]}`,
+            }}
+          >
+            <CardContent sx={{ p: 0 }}>
+              <Box sx={{ 
+                p: 3, 
+                borderBottom: `1px solid ${colors.primary[300]}`,
+                background: `linear-gradient(to right, ${colors.primary[400]}, ${colors.primary[500]})`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <Typography 
+                  variant="h4" 
+                  color={colors.blueAccent[300]} 
+                  fontWeight="bold" 
+                  sx={{ letterSpacing: "0.5px" }}
+                >
+                  Generated Serial Numbers Statistics
+                </Typography>
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<FileDownloadIcon />}
+                  onClick={exportAllDataAsJson}
+                  sx={{
+                    backgroundColor: colors.blueAccent[600],
+                    color: colors.grey[100],
+                    "&:hover": {
+                      backgroundColor: colors.blueAccent[700],
+                    }
+                  }}
+                >
+                  Export JSON
+                </Button>
+              </Box>
+              
+              <Box sx={{ p: 3 }}>
+                <Grid container spacing={3}>
+                  {Object.keys(allGeneratedSerials).map((modelKey) => (
+                    <Grid item xs={12} sm={6} md={4} key={modelKey}>
+                      <Box 
+                        sx={{
+                          backgroundColor: colors.primary[500],
+                          borderRadius: "10px",
+                          p: 3,
+                          border: `1px solid ${colors.grey[700]}`,
+                          transition: "all 0.2s",
+                          "&:hover": {
+                            transform: "translateY(-4px)",
+                            boxShadow: "0 8px 16px rgba(0, 0, 0, 0.15)"
+                          }
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                          <Typography variant="h5" color={colors.greenAccent[400]} fontWeight="bold">
+                            {modelKey}
+                          </Typography>
+                          <IconButton
+                            size="small"
+                            onClick={() => exportModelDataAsJson(modelKey)}
+                            title="Export model data as JSON"
+                            sx={{ 
+                              color: colors.blueAccent[400],
+                              "&:hover": {
+                                color: colors.blueAccent[300],
+                                backgroundColor: colors.primary[600]
+                              }
+                            }}
+                          >
+                            <SaveAltIcon fontSize="small" />
+                          </IconButton>
+                        </Box>
+                        
+                        {/* Display statistics by month */}
+                        {Object.keys(allGeneratedSerials[modelKey] || {}).map((monthKey) => (
+                          <Box key={monthKey} sx={{mb: 2, pl: 1, borderLeft: `3px solid ${colors.blueAccent[400]}`}}>
+                            <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                              <Typography variant="body1" color={colors.grey[300]} sx={{mb: 0.5}}>
+                                {new Date(monthKey + "-01").toLocaleString('default', { month: 'long', year: 'numeric' })}
+                              </Typography>
+                              <IconButton 
+                                size="small" 
+                                onClick={() => downloadMonthlySerials(modelKey, monthKey)}
+                                title="Download this month's serials"
+                                sx={{ 
+                                  color: colors.grey[400],
+                                  "&:hover": {
+                                    color: colors.greenAccent[400]
+                                  }
+                                }}
+                              >
+                                <DownloadIcon fontSize="small" />
+                              </IconButton>
+                            </Box>
+                            <Typography variant="h4" color={colors.grey[100]} fontWeight="bold">
+                              {allGeneratedSerials[modelKey][monthKey].length} 
+                              <Typography component="span" variant="body1" color={colors.grey[400]} sx={{ ml: 1 }}>
+                                serials
+                              </Typography>
+                            </Typography>
+                          </Box>
+                        ))}
+                        
+                        {/* Total for model */}
+                        <Box sx={{mt: 2, pt: 2, borderTop: `1px solid ${colors.grey[700]}`}}>
+                          <Typography variant="body2" color={colors.grey[400]}>
+                            TOTAL
+                          </Typography>
+                          <Typography variant="h3" color={colors.grey[100]} fontWeight="bold">
+                            {Object.values(allGeneratedSerials[modelKey] || {}).reduce((total, monthArray) => total + monthArray.length, 0)}
+                            <Typography component="span" variant="h6" color={colors.grey[300]} sx={{ ml: 1 }}>
+                              serials
+                            </Typography>
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+            </CardContent>
+          </Card>
+        )}
+      </Box>
+      
+      {/* Notification Snackbar */}
+      <Snackbar 
+        open={notification.open} 
+        autoHideDuration={4000} 
+        onClose={handleCloseNotification}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={handleCloseNotification} 
+          severity={notification.severity} 
+          sx={{ 
+            width: '100%',
+            fontWeight: 'bold',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
+          }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
+      
+      {/* Next Day Dialog */}
+      <Dialog 
+        open={nextDayDialog.open} 
+        onClose={() => handleNextDayDialogClose()}
+        PaperProps={{
+          sx: {
+            backgroundColor: colors.primary[400],
+            borderRadius: "10px",
+            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)",
+            color: colors.grey[100]
+          }
+        }}
+      >
+        <DialogTitle sx={{ 
+          p: 3, 
+          borderBottom: `1px solid ${colors.primary[300]}`, 
+          background: `linear-gradient(to right, ${colors.primary[400]}, ${colors.primary[500]})`,
+          color: colors.grey[100]
+        }}>
+          Continue Sequence for {modelName}
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 1, px: 3 }}>
+          <Typography variant="body1" sx={{ mb: 2 }}>
+            You previously generated serial numbers for this model on {nextDayDialog.lastDate}.
+            The last generated number was {nextDayDialog.lastNumber}.
+          </Typography>
+          <Typography variant="body1" sx={{ mb: 3 }}>
+            How would you like to proceed today?
+          </Typography>
+          
+          <RadioGroup
+            value={nextDayDialog.continuationOption}
+            onChange={handleNextDayOptionChange}
+          >
+            <FormControlLabel 
+              value="continue" 
+              control={<Radio sx={{ color: colors.grey[300], '&.Mui-checked': { color: colors.blueAccent[300] } }} />} 
+              label={`Continue from ${nextDayDialog.lastNumber + 1}`} 
+              sx={{ mb: 2 }}
+            />
+            <FormControlLabel 
+              value="custom" 
+              control={<Radio sx={{ color: colors.grey[300], '&.Mui-checked': { color: colors.blueAccent[300] } }} />} 
+              label="Use custom starting number"
+              sx={{ mb: 1 }} 
+            />
+            
+            {nextDayDialog.continuationOption === "custom" && (
+              <TextField 
+                fullWidth
+                variant="outlined"
+                type="number"
+                value={nextDayDialog.customStartingNumber || 1}
+                onChange={handleCustomStartingNumberChange}
+                sx={{ mt: 2 }}
+                InputProps={{
+                  sx: {
+                    backgroundColor: colors.primary[500],
+                    color: colors.grey[100],
+                    "& .MuiOutlinedInput-notchedOutline": {
+                      borderColor: colors.grey[700],
+                    }
+                  },
+                  inputProps: { min: 1 }
+                }}
+              />
+            )}
+          </RadioGroup>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            variant="contained" 
+            onClick={handleNextDayDialogClose}
+            sx={{
+              backgroundColor: colors.blueAccent[600],
+              '&:hover': {
+                backgroundColor: colors.blueAccent[700]
+              }
+            }}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+};
+
+export default SerialNumber;

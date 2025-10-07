@@ -1,5 +1,5 @@
-import { Box, IconButton, useTheme } from "@mui/material";
-import { useContext } from "react";
+import { Box, IconButton, useTheme, Chip } from "@mui/material";
+import { useContext, useEffect, useState } from "react";
 import { ColorModeContext, tokens } from "../../theme";
 import InputBase from "@mui/material/InputBase";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
@@ -8,11 +8,19 @@ import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import SearchIcon from "@mui/icons-material/Search";
+import DesktopWindowsIcon from "@mui/icons-material/DesktopWindows";
+import FullscreenControl from "../../components/FullscreenControl";
 
 const Topbar = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const colorMode = useContext(ColorModeContext);
+  const [isElectron, setIsElectron] = useState(false);
+  
+  useEffect(() => {
+    // Check if running in Electron
+    setIsElectron(window.electron !== undefined);
+  }, []);
 
   return (
     <Box 
@@ -68,70 +76,31 @@ const Topbar = () => {
       </Box>
 
       {/* ICONS */}
-      <Box display="flex" gap="10px">
-        <IconButton 
-          onClick={colorMode.toggleColorMode}
-          sx={{
-            backgroundColor: colors.primary[400],
-            color: colors.grey[100],
-            borderRadius: "12px",
-            boxShadow: "0 4px 15px 0 rgba(31, 38, 135, 0.25)",
-            "&:hover": {
-              backgroundColor: colors.primary[500],
-              transform: "translateY(-2px)",
-              boxShadow: "0 8px 25px 0 rgba(31, 38, 135, 0.4)",
-            }
-          }}
-        >
-          {theme.palette.mode === "dark" ? (
-            <DarkModeOutlinedIcon />
-          ) : (
-            <LightModeOutlinedIcon />
-          )}
-        </IconButton>
-        <IconButton
-          sx={{
-            backgroundColor: colors.primary[400],
-            color: colors.grey[100],
-            borderRadius: "12px",
-            boxShadow: "0 4px 15px 0 rgba(31, 38, 135, 0.25)",
-            "&:hover": {
-              backgroundColor: colors.primary[500],
-              transform: "translateY(-2px)",
-              boxShadow: "0 8px 25px 0 rgba(31, 38, 135, 0.4)",
-            }
-          }}
-        >
+      <Box display="flex" alignItems="center">
+        {isElectron && (
+          <>
+            <Chip
+              icon={<DesktopWindowsIcon />}
+              label="Desktop"
+              size="small"
+              variant="outlined"
+              sx={{
+                mr: 1,
+                borderColor: colors.greenAccent[500],
+                color: colors.greenAccent[500]
+              }}
+            />
+          </>
+        )}
+        <FullscreenControl />
+        
+        <IconButton>
           <NotificationsOutlinedIcon />
         </IconButton>
-        <IconButton
-          sx={{
-            backgroundColor: colors.primary[400],
-            color: colors.grey[100],
-            borderRadius: "12px",
-            boxShadow: "0 4px 15px 0 rgba(31, 38, 135, 0.25)",
-            "&:hover": {
-              backgroundColor: colors.primary[500],
-              transform: "translateY(-2px)",
-              boxShadow: "0 8px 25px 0 rgba(31, 38, 135, 0.4)",
-            }
-          }}
-        >
+        <IconButton>
           <SettingsOutlinedIcon />
         </IconButton>
-        <IconButton
-          sx={{
-            backgroundColor: colors.primary[400],
-            color: colors.grey[100],
-            borderRadius: "12px",
-            boxShadow: "0 4px 15px 0 rgba(31, 38, 135, 0.25)",
-            "&:hover": {
-              backgroundColor: colors.primary[500],
-              transform: "translateY(-2px)",
-              boxShadow: "0 8px 25px 0 rgba(31, 38, 135, 0.4)",
-            }
-          }}
-        >
+        <IconButton>
           <PersonOutlinedIcon />
         </IconButton>
       </Box>

@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./styles.css"; // Import new styles for game UI
 import App from "./App";
 import { BrowserRouter } from "react-router-dom";
 

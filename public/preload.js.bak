@@ -1,0 +1,47 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+// Log available ipcRenderer channels
+console.log('Setting up preload script');
+
+// Expose protected methods that allow the renderer process to use
+// the ipcRenderer without exposing the entire object
+try {
+  const api = {
+    // File operations
+    openFileDialog: (options) => {
+      console.log('Renderer calling openFileDialog');
+      return ipcRenderer.invoke('open-file-dialog', options);
+    },
+    saveFileDialog: (options) => {
+      console.log('Renderer calling saveFileDialog');
+      return ipcRenderer.invoke('save-file-dialog', options);
+    },
+    readFile: (filePath) => {
+      console.log('Renderer calling readFile');
+      return ipcRenderer.invoke('read-file', filePath);
+    },
+    writeFile: (filePath, data) => {
+      console.log('Renderer calling writeFile');
+      return ipcRenderer.invoke('write-file', filePath, data);
+    },
+    showItemInFolder: (filePath) => {
+      console.log(`Renderer calling showItemInFolder with path: ${filePath}`);
+      return ipcRenderer.invoke('show-item-in-folder', filePath);
+    },
+    
+    // System info
+    platform: process.platform,
+    
+    // Version info
+    versions: {
+      node: process.versions.node,
+      electron: process.versions.electron
+    }
+  };
+  
+  console.log('Exposing API to renderer:', Object.keys(api));
+  contextBridge.exposeInMainWorld('electron', api);
+  console.log('API exposed successfully');
+} catch (error) {
+  console.error('Error in preload script:', error);
+}
