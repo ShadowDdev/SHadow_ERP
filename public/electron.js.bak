@@ -1,38 +1,82 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const isDev = require('electron-is-dev');
 const url = require('url');
 
-// Keep a global reference of the window object to avoid
-// window being closed automatically when the JavaScript object is garbage collected.
-let mainWindow;
+// Set up enhanced logging
+console.log('========== ELECTRON STARTUP - PUBLIC/ELECTRON.JS ==========');
+console.log('Starting Electron application...');
+console.log('App path:', app.getAppPath());
+console.log('Is development:', isDev ? 'Yes' : 'No');
+console.log('Node version:', process.versions.node);
+console.log('Electron version:', process.versions.electron);
+console.log('Chrome version:', process.versions.chrome);
+console.log('Directory:', __dirname);
 
-// Setup IPC handlers before app is ready
-setupIpcHandlers();
+// Keep a global reference of the window object
+let mainWindow = null;
 
 function createWindow() {
   // Create the browser window
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    fullscreen: false,  // Changed to false for development
+    frame: true,        // Changed to true for development
+    kiosk: false,       // Changed to false for development
+    icon: path.join(__dirname, 'icons/app-icon.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      preload: path.join(__dirname, 'preload.js'),
+      webSecurity: true
     }
+  });
+
+  // Set Content Security Policy
+  mainWindow.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [
+          "default-src 'self' http://localhost:* https://*.slant.co https://*.gstatic.com;", 
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:*;",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.slant.co;",
+          "font-src 'self' data: https://fonts.gstatic.com https://*.slant.co https://www.slant.co https://*.googleapis.com *;",
+          "img-src 'self' data: blob: https://*.slant.co;"
+        ]
+      }
+    });
   });
 
   // Load the app
   const startUrl = isDev 
-    ? 'http://localhost:5000' 
+    ? 'http://localhost:5004' 
     : url.format({
         pathname: path.join(__dirname, '../build/index.html'),
         protocol: 'file:',
         slashes: true,
       });
   
-  mainWindow.loadURL(startUrl);
+  console.log(`Starting Electron with URL: ${startUrl}`);
+  
+  // Add error handling for loadURL
+  try {
+    console.log(`Attempting to load URL: ${startUrl}`);
+    mainWindow.loadURL(startUrl)
+      .then(() => {
+        console.log('URL loaded successfully');
+      })
+      .catch(err => {
+        console.error('Failed to load URL (Promise rejection):', err);
+      });
+  } catch (error) {
+    console.error('Failed to load URL:', error);
+    if (isDev) {
+      console.log('Make sure React development server is running on port 5004');
+    }
+  }
 
   // Open DevTools if in development
   if (isDev) {
@@ -41,44 +85,63 @@ function createWindow() {
 
   // Emitted when the window is closed
   mainWindow.on('closed', () => {
-    // Dereference the window object
     mainWindow = null;
   });
+
+  // Set up global keyboard shortcuts for fullscreen controls
+  
+  // F11 to toggle fullscreen mode
+  globalShortcut.register('F11', () => {
+    const isFullScreen = mainWindow.isFullScreen();
+    mainWindow.setFullScreen(!isFullScreen);
+    mainWindow.setKiosk(!isFullScreen);
+  });
+  
+  // Escape key to exit fullscreen/kiosk mode (but not close the app)
+  globalShortcut.register('Escape', () => {
+    if (mainWindow.isFullScreen() || mainWindow.isKiosk) {
+      mainWindow.setKiosk(false);
+      mainWindow.setFullScreen(false);
+    }
+  });
+  
+  // Alt+F4 functionality is preserved by default for closing the app
 }
 
 // Create window when Electron has finished initialization
-app.on('ready', createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  
+  // Register IPC handlers
+  registerIpcHandlers();
+});
 
 // Quit when all windows are closed
 app.on('window-all-closed', () => {
-  // On macOS applications keep their menu bar active until the user quits
-  // explicitly with Cmd + Q
   if (process.platform !== 'darwin') {
     app.quit();
   }
 });
 
+// Unregister all shortcuts when app is about to quit
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+});
+
 app.on('activate', () => {
-  // On macOS it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open
   if (mainWindow === null) {
     createWindow();
   }
 });
 
-function setupIpcHandlers() {
+// Register all IPC handlers
+function registerIpcHandlers() {
   // Open file dialog
   ipcMain.handle('open-file-dialog', async (event, options) => {
     try {
       console.log('Opening file dialog with options:', options);
       const { canceled, filePaths } = await dialog.showOpenDialog(options);
-      if (canceled) {
-        console.log('File dialog canceled');
-        return [];
-      } else {
-        console.log('Selected files:', filePaths);
-        return filePaths;
-      }
+      return canceled ? [] : filePaths;
     } catch (error) {
       console.error('Error in open-file-dialog handler:', error);
       throw error;
@@ -90,13 +153,7 @@ function setupIpcHandlers() {
     try {
       console.log('Opening save dialog with options:', options);
       const { canceled, filePath } = await dialog.showSaveDialog(options);
-      if (canceled) {
-        console.log('Save dialog canceled');
-        return null;
-      } else {
-        console.log('File will be saved to:', filePath);
-        return filePath;
-      }
+      return canceled ? null : filePath;
     } catch (error) {
       console.error('Error in save-file-dialog handler:', error);
       throw error;
@@ -107,9 +164,7 @@ function setupIpcHandlers() {
   ipcMain.handle('read-file', async (event, filePath) => {
     try {
       console.log(`Reading file from: ${filePath}`);
-      const content = fs.readFileSync(filePath, 'utf8');
-      console.log(`File read successfully: ${filePath}`);
-      return content;
+      return fs.readFileSync(filePath, 'utf8');
     } catch (error) {
       console.error(`Failed to read file: ${error}`);
       throw new Error(`Failed to read file: ${error.message}`);
@@ -120,16 +175,11 @@ function setupIpcHandlers() {
   ipcMain.handle('write-file', async (event, filePath, data) => {
     try {
       console.log(`Writing file to: ${filePath}`);
-      
-      // Handle different data types
       if (typeof data === 'string') {
         fs.writeFileSync(filePath, data, 'utf8');
       } else {
-        // For binary data
         fs.writeFileSync(filePath, Buffer.from(data));
       }
-      
-      console.log(`File written successfully: ${filePath}`);
       return true;
     } catch (error) {
       console.error(`Failed to write file: ${error}`);
@@ -137,16 +187,55 @@ function setupIpcHandlers() {
     }
   });
 
-  // Show item in folder
-  ipcMain.handle('show-item-in-folder', async (event, filePath) => {
+  // Open containing folder
+  ipcMain.handle('open-containing-folder', async (event, folderPath) => {
     try {
-      console.log(`Opening file location in explorer: ${filePath}`);
-      shell.showItemInFolder(filePath);
-      console.log(`File location opened successfully`);
-      return true;
+      console.log(`Opening folder: ${folderPath}`);
+      const result = await shell.openPath(path.dirname(folderPath));
+      console.log(`Open folder result: ${result}`);
+      return result === '';
     } catch (error) {
-      console.error(`Error showing item in folder: ${error}`);
-      throw new Error(`Failed to show item in folder: ${error.message}`);
+      console.error(`Failed to open folder: ${error}`);
+      throw new Error(`Failed to open folder: ${error.message}`);
     }
+  });
+
+  // Alternate method to open in explorer
+  ipcMain.handle('open-in-explorer', async (event, filePath) => {
+    try {
+      console.log(`Opening path in explorer: ${filePath}`);
+      // On Windows, use explorer.exe to open the directory
+      if (process.platform === 'win32') {
+        const directoryPath = path.dirname(filePath);
+        require('child_process').exec(`explorer.exe "${directoryPath}"`);
+        return true;
+      } else {
+        return shell.openPath(path.dirname(filePath)) === '';
+      }
+    } catch (error) {
+      console.error(`Failed to open in explorer: ${error}`);
+      throw new Error(`Failed to open in explorer: ${error.message}`);
+    }
+  });
+
+  // Fullscreen control handlers
+  ipcMain.handle('toggle-fullscreen', () => {
+    if (!mainWindow) return false;
+    const isFullScreen = mainWindow.isFullScreen();
+    mainWindow.setFullScreen(!isFullScreen);
+    mainWindow.setKiosk(!isFullScreen);
+    return !isFullScreen;
+  });
+
+  ipcMain.handle('exit-fullscreen', () => {
+    if (!mainWindow) return false;
+    mainWindow.setFullScreen(false);
+    mainWindow.setKiosk(false);
+    return true;
+  });
+
+  ipcMain.handle('is-fullscreen', () => {
+    if (!mainWindow) return false;
+    return mainWindow.isFullScreen();
   });
 }

@@ -1,6 +1,15 @@
 const { contextBridge, ipcRenderer } = require('electron');
+const path = require('path');
 
+console.log('========== PRELOAD SCRIPT INITIALIZATION ==========');
 console.log('Initializing preload script...');
+// Use a safer way to get the file path
+console.log('Preload path:', path.join(__dirname, 'preload.js'));
+
+// Log process versions
+console.log('Node version:', process.versions.node);
+console.log('Chrome version:', process.versions.chrome);
+console.log('Electron version:', process.versions.electron);
 
 // Expose protected methods that allow the renderer process to use
 // ipcRenderer without exposing the entire object
