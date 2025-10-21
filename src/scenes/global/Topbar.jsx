@@ -1,26 +1,56 @@
-import { Box, IconButton, useTheme, Chip } from "@mui/material";
+import { Box, IconButton, useTheme, Chip, Menu, MenuItem, Typography, Avatar } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import { ColorModeContext, tokens } from "../../theme";
+import { useNavigate } from "react-router-dom";
 import InputBase from "@mui/material/InputBase";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import LogoutIcon from "@mui/icons-material/Logout";
 import SearchIcon from "@mui/icons-material/Search";
 import DesktopWindowsIcon from "@mui/icons-material/DesktopWindows";
 import FullscreenControl from "../../components/FullscreenControl";
+import { useSupabase as useRealSupabase } from "../../contexts/SupabaseContext";
+import { useSupabase as useMockSupabase } from "../../contexts/MockSupabaseContext";
+
+// Determine which context to use based on environment variable
+const useMockAuth = process.env.REACT_APP_USE_MOCK_AUTH === 'true';
 
 const Topbar = () => {
   const theme = useTheme();
   const colors = tokens(theme.palette.mode);
   const colorMode = useContext(ColorModeContext);
+  const navigate = useNavigate();
+  
+  // Use the appropriate hook based on environment variable
+  const useMockAuth = process.env.REACT_APP_USE_MOCK_AUTH === 'true';
+  const useSupabase = useMockAuth ? useMockSupabase : useRealSupabase;
+  const { user, signOut } = useSupabase();
   const [isElectron, setIsElectron] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
   
   useEffect(() => {
     // Check if running in Electron
     setIsElectron(window.electron !== undefined);
   }, []);
+
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  
+  const handleSignOut = async () => {
+    // Use mock signOut from context
+    await signOut();
+    handleClose();
+    // No need to navigate to auth in bypass mode
+  };
 
   return (
     <Box 
@@ -100,9 +130,30 @@ const Topbar = () => {
         <IconButton>
           <SettingsOutlinedIcon />
         </IconButton>
-        <IconButton>
+        <IconButton onClick={handleClick}>
           <PersonOutlinedIcon />
         </IconButton>
+        <Menu
+          id="user-menu"
+          anchorEl={anchorEl}
+          open={open}
+          onClose={handleClose}
+          MenuListProps={{
+            'aria-labelledby': 'profile-button',
+          }}
+        >
+          {user && (
+            <MenuItem disabled>
+              <Typography variant="body2">
+                {user.email}
+              </Typography>
+            </MenuItem>
+          )}
+          <MenuItem onClick={handleSignOut}>
+            <LogoutIcon sx={{ mr: 1, fontSize: '1rem' }} />
+            <Typography>Sign Out</Typography>
+          </MenuItem>
+        </Menu>
       </Box>
     </Box>
   );

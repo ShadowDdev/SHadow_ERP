@@ -18,6 +18,8 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import QrCodeIcon from "@mui/icons-material/QrCode";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 
 const Item = ({ title, to, icon, selected, setSelected }) => {
   const theme = useTheme();
@@ -239,6 +241,13 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
               setSelected={setSelected}
             />
             <Item
+              title="Projects"
+              to="/projects"
+              icon={<AssignmentOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
+            <Item
               title="Calendar"
               to="/calendar"
               icon={<CalendarTodayOutlinedIcon />}
@@ -281,7 +290,13 @@ const Sidebar = ({ isCollapsed = false, setIsCollapsed = () => {} }) => {
               selected={selected}
               setSelected={setSelected}
             />
-          
+            <Item
+              title="Auth Diagnostics"
+              to="/auth-diagnostics"
+              icon={<SecurityOutlinedIcon />}
+              selected={selected}
+              setSelected={setSelected}
+            />
           </Box>
         </Menu>
       </ProSidebar>

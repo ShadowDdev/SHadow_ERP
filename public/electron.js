@@ -32,32 +32,67 @@ function createWindow() {
   });
 
   console.log("Setting up Content Security Policy...");
-  // Set Content Security Policy
+  
+  // Define our CSP - store it in a variable for better logging
+  const cspValue = [
+    "default-src 'self' http://localhost:* https://*.supabase.co;", 
+    "script-src 'self' 'unsafe-inline' http://localhost:* https://*.supabase.co;",
+    "style-src 'self' 'unsafe-inline' http://localhost:* https://fonts.googleapis.com;",
+    "font-src 'self' data: https://fonts.gstatic.com;",
+    "img-src 'self' data: blob:;",
+    "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co wss://*.supabase.co;",
+    "worker-src 'self' blob:;",
+    "object-src 'none';"
+  ].join(" ");
+  
+  // Log the CSP being applied
+  console.log("Applying CSP:", cspValue);
+  
+  // Set Content Security Policy (Secure version) - applies to ALL sessions
   mainWindow.webContents.session.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        "Content-Security-Policy": [
-          "default-src 'self' http://localhost:* https://*.slant.co https://*.gstatic.com;", 
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:*;",
-          "style-src 'self' 'unsafe-inline' http://localhost:* https://fonts.googleapis.com https://*.slant.co https://*.gstatic.com;",
-          "font-src 'self' data: https://fonts.gstatic.com https://*.slant.co https://www.slant.co https://*.googleapis.com *;",
-          "img-src 'self' data: blob: https://*.slant.co;"
-        ].join(" ")
+        "Content-Security-Policy": [cspValue]
       }
     });
   });
 
   // Load the app
-  const startUrl = isDev 
-    ? "http://localhost:5004" 
-    : url.format({
-        pathname: path.join(__dirname, "../build/index.html"),
-        protocol: "file:",
-        slashes: true,
-      });
+  // Use port 5004 to match package.json scripts
+const startUrl = isDev
+  ? "http://localhost:5004"
+  : url.format({
+      pathname: path.join(__dirname, "index.html"),
+      protocol: "file:",
+      slashes: true,
+    });
   
   console.log("Loading URL:", startUrl);
+  // Additional logging for production mode
+  if (!isDev) {
+      const indexPath = path.join(__dirname, "index.html");
+      console.log("Running in production mode");
+      console.log("__dirname is:", __dirname);
+      console.log("Looking for index.html at:", indexPath);
+      console.log("File exists:", fs.existsSync(indexPath) ? "Yes" : "No");
+    
+    // List files in build directory
+    try {
+      const buildDir = path.join(__dirname, "../build");
+      console.log("Build directory:", buildDir);
+      if (fs.existsSync(buildDir)) {
+        console.log("Build directory exists, listing files:");
+        fs.readdirSync(buildDir).forEach(file => {
+          console.log(" - " + file);
+        });
+      } else {
+        console.log("Build directory does not exist");
+      }
+    } catch (err) {
+      console.error("Error listing build directory:", err);
+    }
+  }
   mainWindow.loadURL(startUrl);
 
   // Open DevTools if in development
@@ -179,3 +214,4 @@ function registerIpcHandlers() {
     }
   });
 }
+

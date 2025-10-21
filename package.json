@@ -26,6 +26,7 @@
     "@nivo/line": "^0.80.0",
     "@nivo/pie": "^0.80.0",
     "@reduxjs/toolkit": "^1.8.5",
+    "@supabase/supabase-js": "^2.75.0",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^13.3.0",
     "@testing-library/user-event": "^13.5.0",
@@ -52,7 +53,13 @@
     "electron:dev": "concurrently \"cross-env BROWSER=none npm start\" \"wait-on http://localhost:5004 && npx electron . --enable-logging --trace-warnings --verbose\"",
     "electron:debug": "concurrently \"cross-env BROWSER=none npm start\" \"wait-on http://localhost:5004 && npx electron . --enable-logging --inspect=5858\"",
     "electron:build": "npm run build && electron-builder",
-    "electron:start": "electron ."
+    "electron:start": "electron .",
+    "check:env": "node scripts/check-supabase-env.js",
+    "setup:auth": "node scripts/setup-auth-deps.js",
+    "dev:mock-auth": "set REACT_APP_USE_MOCK_AUTH=true && npm run start",
+    "dev:real-auth": "set REACT_APP_USE_MOCK_AUTH=false && npm run start",
+    "electron:mock-auth": "set REACT_APP_USE_MOCK_AUTH=true && npm run electron:dev",
+    "electron:real-auth": "set REACT_APP_USE_MOCK_AUTH=false && npm run electron:dev"
   },
   "eslintConfig": {
     "extends": [

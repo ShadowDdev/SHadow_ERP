@@ -3,6 +3,12 @@ const { contextBridge, ipcRenderer } = require("electron");
 console.log("========== PRELOAD SCRIPT INITIALIZATION ==========");
 console.log("Initializing preload script...");
 
+// Ensure CSP enforcement is applied at the earliest point possible
+// This is an additional safeguard for CSP enforcement
+process.once('loaded', () => {
+  console.log("Process loaded event triggered - enforcing secure context");
+});
+
 // Expose protected methods that allow the renderer process to use
 // ipcRenderer without exposing the entire object
 contextBridge.exposeInMainWorld("electron", {

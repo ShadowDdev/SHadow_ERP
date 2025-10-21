@@ -1,0 +1,22 @@
+-- 1. Create a custom type for user roles for data integrity
+CREATE TYPE public.user_role AS ENUM ('admin', 'manager', 'user');
+
+-- 2. Create a profiles table linked to auth.users
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  role public.user_role NOT NULL DEFAULT 'user',
+  -- Add other profile data here like full_name, avatar_url, etc.
+  full_name TEXT
+);
+
+-- 3. Secure your profiles table with Row Level Security (RLS)
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Profiles are viewable by everyone."
+ON public.profiles FOR SELECT USING (true);
+
+CREATE POLICY "Users can insert their own profile."
+ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Users can update their own profile."
+ON public.profiles FOR UPDATE USING (auth.uid() = id);

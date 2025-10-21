@@ -61,7 +61,21 @@ cd ginix-admin-dashboard
 npm install
 ```
 
-3. Start the development server
+3. Configure Supabase Authentication
+```bash
+# Copy the example environment file
+cp .env.example .env
+
+# Edit the .env file with your Supabase credentials
+# See SUPABASE_AUTH_SETUP.md for detailed instructions
+```
+
+4. Verify your Supabase configuration
+```bash
+npm run check:env
+```
+
+5. Start the development server
 ```bash
 npm run electron:dev
 ```

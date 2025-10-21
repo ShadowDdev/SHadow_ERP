@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import { ColorModeContext, useMode } from "./theme";
+
+// All scene imports
 import Topbar from "./scenes/global/Topbar";
 import Sidebar from "./scenes/global/Sidebar";
 import Dashboard from "./scenes/dashboard";
@@ -14,19 +18,25 @@ import Contacts from "./scenes/contacts";
 import Form from "./scenes/form";
 import FAQ from "./scenes/faq";
 import Station from "./scenes/station/page";
-
-// These imports are commented out as they're not currently used
-// import Bar from "./scenes/bar";
-// import Line from "./scenes/line";
-// import Pie from "./scenes/pie";
-// import Geography from "./scenes/geography";
+import AuthPage from "./scenes/auth";
+import Projects from "./scenes/projects";
 import SerialNumber from "./scenes/serialno";
 import VisualStation from "./scenes/visual-station";
 import ReworkStation from "./scenes/rework-station";
 import FileSystemTest from "./scenes/file-system-test";
-import { CssBaseline, ThemeProvider } from "@mui/material";
-import { ColorModeContext, useMode } from "./theme";
 import Calendar from "./scenes/calendar/calendar";
+import AuthDiagnosticsPage from "./scenes/auth-diagnostics";
+
+// Component imports
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Import both authentication contexts at the top
+import { SupabaseProvider as RealSupabaseProvider } from "./contexts/SupabaseContext";
+import { SupabaseProvider as MockSupabaseProvider } from "./contexts/MockSupabaseContext";
+
+// Determine which authentication provider to use
+const useMockAuth = process.env.REACT_APP_USE_MOCK_AUTH === 'true';
+const SupabaseProvider = useMockAuth ? MockSupabaseProvider : RealSupabaseProvider;
 
 function App() {
   const [theme, colorMode] = useMode();
@@ -37,41 +47,120 @@ function App() {
     if (window.electron) {
       document.title = "Ginix Admin Dashboard - Desktop";
     }
+    
+    // Log authentication mode for debugging
+    console.log(`Using ${useMockAuth ? 'MOCK' : 'REAL'} authentication`);
   }, []);
 
   return (
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <div className="app">
-          <Sidebar isSidebar={isSidebar} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
-          <main className={`content ${isCollapsed ? 'sidebar-collapsed' : ''}`}>
-            <Topbar setIsSidebar={setIsSidebar} />
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/daily-production" element={<DailyProduction />} />
-              <Route path="/quality-rate" element={<QualityRate />} />
-              <Route path="/in-production" element={<InProduction />} />
-              <Route path="/on-time-delivery" element={<OnTimeDelivery />} />
-              <Route path="/stages-management" element={<StagesManagement />} />
-              <Route path="/team" element={<Team />} />
-              <Route path="/contacts" element={<Contacts />} />
-              <Route path="/invoices" element={<Invoices />} />
-              <Route path="/station" element={<Station />} />
-              <Route path="/serialno" element={<SerialNumber />} />
-              <Route path="/visual-station" element={<VisualStation />} />
-              <Route path="/rework-station" element={<ReworkStation />} />
-              <Route path="/form" element={<Form />} />
-              {/* <Route path="/bar" element={<Bar />} />
-              <Route path="/pie" element={<Pie />} />
-              <Route path="/line" element={<Line />} /> */}
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/calendar" element={<Calendar />} />
-              <Route path="/file-system-test" element={<FileSystemTest />} />
-              {/* <Route path="/geography" element={<Geography />} /> */}
+        <SupabaseProvider>
+          <div className="app">
+            <Sidebar isSidebar={isSidebar} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
+            <main className={`content ${isCollapsed ? 'sidebar-collapsed' : ''}`}>
+              <Topbar setIsSidebar={setIsSidebar} />
+              <Routes>
+                {/* Only show auth route when using real authentication */}
+                {!useMockAuth && <Route path="/auth" element={<AuthPage />} />}
+                <Route path="/" element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                } />
+                <Route path="/daily-production" element={
+                  <ProtectedRoute>
+                    <DailyProduction />
+                  </ProtectedRoute>
+                } />
+                <Route path="/quality-rate" element={
+                  <ProtectedRoute>
+                    <QualityRate />
+                  </ProtectedRoute>
+                } />
+              <Route path="/in-production" element={
+                  <ProtectedRoute>
+                    <InProduction />
+                  </ProtectedRoute>
+                } />
+                <Route path="/on-time-delivery" element={
+                  <ProtectedRoute>
+                    <OnTimeDelivery />
+                  </ProtectedRoute>
+                } />
+                <Route path="/stages-management" element={
+                  <ProtectedRoute>
+                    <StagesManagement />
+                  </ProtectedRoute>
+                } />
+                <Route path="/team" element={
+                  <ProtectedRoute>
+                    <Team />
+                  </ProtectedRoute>
+                } />
+                <Route path="/contacts" element={
+                  <ProtectedRoute>
+                    <Contacts />
+                  </ProtectedRoute>
+                } />
+                <Route path="/invoices" element={
+                  <ProtectedRoute>
+                    <Invoices />
+                  </ProtectedRoute>
+                } />
+                <Route path="/station" element={
+                  <ProtectedRoute>
+                    <Station />
+                  </ProtectedRoute>
+                } />
+              <Route path="/serialno" element={
+                  <ProtectedRoute>
+                    <SerialNumber />
+                  </ProtectedRoute>
+                } />
+                <Route path="/visual-station" element={
+                  <ProtectedRoute>
+                    <VisualStation />
+                  </ProtectedRoute>
+                } />
+                <Route path="/rework-station" element={
+                  <ProtectedRoute>
+                    <ReworkStation />
+                  </ProtectedRoute>
+                } />
+                <Route path="/form" element={
+                  <ProtectedRoute>
+                    <Form />
+                  </ProtectedRoute>
+                } />
+                <Route path="/projects" element={
+                  <ProtectedRoute>
+                    <Projects />
+                  </ProtectedRoute>
+                } />
+              <Route path="/faq" element={
+                <ProtectedRoute>
+                  <FAQ />
+                </ProtectedRoute>
+              } />
+              <Route path="/calendar" element={
+                <ProtectedRoute>
+                  <Calendar />
+                </ProtectedRoute>
+              } />
+              <Route path="/file-system-test" element={
+                <ProtectedRoute>
+                  <FileSystemTest />
+                </ProtectedRoute>
+              } />
+              <Route path="/auth-diagnostics" element={
+                <AuthDiagnosticsPage />
+              } />
             </Routes>
           </main>
         </div>
+        </SupabaseProvider>
       </ThemeProvider>
     </ColorModeContext.Provider>
   );
