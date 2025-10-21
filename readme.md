@@ -2,7 +2,7 @@
 
 A comprehensive manufacturing administration dashboard built with React and Electron for desktop deployment. This application provides manufacturing insights, quality control workflows, and production management tools.
   
-## Features
+## Features 
 
 ### Dashboard and Analytics
 - Real-time manufacturing KPI tracking
