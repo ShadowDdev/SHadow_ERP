@@ -2,8 +2,8 @@
   "name": "ginix-admin-dashboard",
   "version": "0.1.0",
   "private": true,
+  "homepage": ".",
   "main": "public/electron.js",
-  "homepage": "./",
   "dependencies": {
     "@emotion/react": "^11.10.4",
     "@emotion/styled": "^11.10.4",
@@ -90,11 +90,12 @@
     "appId": "com.ginix.admin.dashboard",
     "productName": "Ginix Admin Dashboard",
     "files": [
-      "build/**/*",
-      "public/electron.js",
-      "public/preload.js",
-      "node_modules/**/*"
-    ],
+    "build/**/*",
+    "public/electron.js",
+    "public/preload.js",
+    "node_modules/**/*",
+    "!node_modules/fsevents/**/*"
+  ],
     "directories": {
       "buildResources": "build-resources"
     },
